@@ -3,6 +3,7 @@ import { dayCount, GradeChip, Masthead, SiteFooter } from '../components';
 import { adherence, atRisk, bestStreak, isDone, recentDays, weekCount, type Log } from '../lib/streak';
 import { Link } from '../router';
 import { ReminderCard } from './Reminder';
+import { DataCard } from './Data';
 import { activePicks, type Settings } from '../lib/settings';
 
 const WINDOW = 30;
@@ -74,8 +75,9 @@ export function ProgressView({
         ))}
       </div>
 
-      <div style={{ marginTop: 26 }}>
+      <div className="stack" style={{ marginTop: 26 }}>
         <ReminderCard />
+        <DataCard />
       </div>
 
       <div className="stack tight" style={{ marginTop: 26 }}>

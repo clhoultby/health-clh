@@ -281,3 +281,5 @@ select:disabled { opacity: 0.5; }
   text-decoration: underline; text-underline-offset: 3px; width: 100%; }
 .next-band { color: var(--accent); }
 .chip.next-chip { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, transparent); background: none; }
+.import { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+  padding: 10px; font: inherit; font-size: 0.85rem; color: inherit; resize: vertical; }
