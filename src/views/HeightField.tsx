@@ -77,7 +77,9 @@ export function HeightField({
         <p className="small muted">
           {heightCm === null
             ? 'Set once. It switches waist to waist-to-height ratio, which predicts risk better than either waist or BMI alone.'
-            : `Waist target: under ${(imperial ? (heightCm * 0.5) / CM_PER_IN : heightCm * 0.5).toFixed(imperial ? 1 : 0)} ${unit} — half your height.`}
+            : // One decimal either way, so this matches the waist card's bands
+              // rather than rounding 90.5 up to 91 and disagreeing with it.
+              `Waist target: under ${(imperial ? (heightCm * 0.5) / CM_PER_IN : heightCm * 0.5).toFixed(1)} ${unit} — half your height.`}
         </p>
       )}
     </div>

@@ -78,16 +78,14 @@ export function MarkersView({
         </div>
       )}
 
-      <div className="stack tight" style={{ marginBottom: 18 }}>
-        <div className="segmented wide">
-          {(['metric', 'imperial'] as Units[]).map((u) => (
-            <button key={u} className={units === u ? 'selected' : ''} onClick={() => onUnits(u)}>
-              {u === 'metric' ? 'kg / cm' : 'lb / in'}
-            </button>
-          ))}
+      {/* Prominent while it is missing, because without it waist falls back to
+          a cruder measure. Once set it drops to the settings block below --
+          it is a one-time answer, not something to scroll past every visit. */}
+      {heightCm === null && (
+        <div style={{ marginBottom: 18 }}>
+          <HeightField heightCm={heightCm} units={units} onHeight={onHeight} />
         </div>
-        <HeightField heightCm={heightCm} units={units} onHeight={onHeight} />
-      </div>
+      )}
 
       <div className="stack" style={{ marginBottom: 18 }}>
         <Assessment readings={readings} today={today} heightCm={heightCm} units={units} />
@@ -114,6 +112,20 @@ export function MarkersView({
             onRecord={onRecord}
           />
         ))}
+      </div>
+
+      <div className="stack tight" style={{ marginTop: 26 }}>
+        <span className="section-title">Display</span>
+        <div className="segmented wide">
+          {(['metric', 'imperial'] as Units[]).map((u) => (
+            <button key={u} className={units === u ? 'selected' : ''} onClick={() => onUnits(u)}>
+              {u === 'metric' ? 'kg / cm' : 'lb / in'}
+            </button>
+          ))}
+        </div>
+        {heightCm !== null && (
+          <HeightField heightCm={heightCm} units={units} onHeight={onHeight} />
+        )}
       </div>
 
       <div className="stack tight" style={{ marginTop: 26 }}>
