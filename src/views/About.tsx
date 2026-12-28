@@ -56,6 +56,10 @@ const HABITS: [string, string][] = [
     'The front page assesses across all six markers: what is out of range, what has never been measured, what has gone stale — worst first, each with the pick most likely to move it. It deliberately stops short of a composite health score. Adding a blood pressure to a VO₂max produces a number with no units and no evidence behind it, and the precision it implies is invented.',
   ],
   [
+    'The near milestone, not just the far one',
+    'A banded marker shows how far the next band is as well as which one you are in. A long climb is demoralising when all you can see is the verdict: a waist twenty centimetres from healthy may be two from leaving the worst band, and the near number is the one worth acting on.',
+  ],
+  [
     'No invented cutoffs',
     'Bands come from published reference ranges — NICE for blood pressure and waist, the Cooper Institute norms for VO₂max. Enter a height and waist switches to waist-to-height ratio, which NICE prefers and which beat both waist and BMI across ~300,000 adults. Where no range is defensible the marker has no bands at all and shows only direction: squat strength is the example, because the evidence supports strength training lowering mortality and nothing attaches a number to an outcome.',
   ],

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bandFor, bandIndex, bandsOf, MARKERS, markersMovedBy, MARKER_BY_ID } from './markers';
+import { bandFor, bandIndex, bandsOf, MARKERS, markersMovedBy, MARKER_BY_ID, nextBand } from './markers';
 import { BY_ID } from './picks';
 
 describe('markers', () => {
@@ -143,5 +143,78 @@ describe('bandIndex', () => {
       if (!bands) continue;
       expect(bandIndex(bands, Number.MAX_SAFE_INTEGER), marker.id).toBe(bands.length - 1);
     }
+  });
+});
+
+describe('nextBand', () => {
+  const waist = MARKER_BY_ID.get('waist')!;
+  const bp = MARKER_BY_ID.get('bp')!;
+  const vo2 = MARKER_BY_ID.get('vo2max')!;
+  const HEIGHT = 181;
+
+  it('measures to the band below when lower is better', () => {
+    // 0.6 x 181 = 108.6, so 111 is 2.5 away from leaving the worst band.
+    const next = nextBand(waist, 111, HEIGHT)!;
+    expect(next.band.label).toContain('Increased');
+    expect(next.distance).toBeCloseTo(2.45, 1);
+    expect(next.target).toBeCloseTo(108.55, 2);
+  });
+
+  it('measures to the band above when higher is better', () => {
+    // VO2max Fair ends at 39.7, so 36 needs 3.7 to reach Average.
+    const next = nextBand(vo2, 36)!;
+    expect(next.band.label).toBe('Average');
+    expect(next.distance).toBeCloseTo(3.7, 1);
+  });
+
+  it('is null in the best band, in either direction', () => {
+    expect(nextBand(waist, 80, HEIGHT)).toBe(null);
+    expect(nextBand(bp, 110)).toBe(null);
+    expect(nextBand(vo2, 60)).toBe(null);
+  });
+
+  it('is null for markers with no bands at all', () => {
+    expect(nextBand(MARKER_BY_ID.get('squat5rm')!, 100)).toBe(null);
+    expect(nextBand(MARKER_BY_ID.get('weight')!, 96)).toBe(null);
+  });
+
+  it('always reports a positive distance, from every band of every marker', () => {
+    for (const marker of MARKERS) {
+      for (const height of [null, HEIGHT]) {
+        const bands = bandsOf(marker, height);
+        if (!bands) continue;
+        for (const probe of [1, 35, 60, 95, 111, 148, 200]) {
+          const next = nextBand(marker, probe, height);
+          if (next) expect(next.distance, `${marker.id} @ ${probe}`).toBeGreaterThanOrEqual(0);
+        }
+      }
+    }
+  });
+
+  it('moves you into the band it names', () => {
+    for (const marker of MARKERS) {
+      const bands = bandsOf(marker, HEIGHT);
+      if (!bands) continue;
+      for (const probe of [35, 95, 111, 148]) {
+        const next = nextBand(marker, probe, HEIGHT);
+        if (!next) continue;
+        // Reaching the target lands you in the promised band.
+        const landed = marker.better === 'lower' ? next.target : next.target + 0.01;
+        expect(bands[bandIndex(bands, landed)].label, `${marker.id} @ ${probe}`).toBe(next.band.label);
+      }
+    }
+  });
+
+  it('tracks height: the same waist is a worse verdict on a shorter frame', () => {
+    expect(bandFor(waist, 111, 190)!.label).toContain('Increased');
+    expect(bandFor(waist, 111, 170)!.label).toContain('High');
+  });
+
+  it('tracks height: reaching a given band is further on a shorter frame', () => {
+    // Distance to the *same* destination. Comparing raw distances across
+    // heights is meaningless, because a taller frame may already be a band
+    // better and therefore aiming at a harder target.
+    const healthyTarget = (h: number) => bandsOf(waist, h)![0].upTo as number;
+    expect(111 - healthyTarget(170)).toBeGreaterThan(111 - healthyTarget(190));
   });
 });

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { MARKER_BY_ID, type Marker } from '../data/markers';
+import { MARKER_BY_ID, nextBand, type Marker } from '../data/markers';
 import { daysSince, recentDays, shiftDays } from './streak';
 
 // Carried over from the weight/waist-only version, which stored exactly this
@@ -190,4 +190,22 @@ export function toDisplay(value: number, marker: Marker, units: Units): number {
 export function toStored(value: number, marker: Marker, units: Units): number {
   if (units === 'metric' || !marker.convert) return value;
   return marker.convert === 'mass' ? value * KG_PER_LB : value * CM_PER_IN;
+}
+
+/**
+ * "2.5 cm to Increased central adiposity", or null in the best band.
+ *
+ * Both conversions are plain multiplications, so a difference converts the
+ * same way a value does -- no offset to worry about.
+ */
+export function nextBandLabel(
+  marker: Marker,
+  value: number,
+  heightCm: number | null,
+  units: Units,
+): string | null {
+  const next = nextBand(marker, value, heightCm);
+  if (!next) return null;
+  const distance = toDisplay(next.distance, marker, units).toFixed(marker.decimals);
+  return `${distance} ${unitLabel(marker, units)} to ${next.band.label}`;
 }

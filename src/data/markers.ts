@@ -294,6 +294,41 @@ export function bandFor(marker: Marker, value: number, heightCm: number | null =
   return bands[bandIndex(bands, value)] ?? null;
 }
 
+/** How far a reading is from the next band in the better direction. */
+export type NextBand = { band: Band; target: number; distance: number };
+
+/**
+ * The next band up, and how far away it is.
+ *
+ * A long climb is demoralising when all you are shown is the band you are in:
+ * a waist 20 cm from healthy may be 2 cm from leaving the worst band, and the
+ * near milestone is the one worth knowing. Returns null in the best band,
+ * where there is nothing left to reach for.
+ */
+export function nextBand(
+  marker: Marker,
+  value: number,
+  heightCm: number | null = null,
+): NextBand | null {
+  const bands = bandsOf(marker, heightCm);
+  if (!bands) return null;
+
+  const i = bandIndex(bands, value);
+  if (i < 0) return null;
+
+  if (marker.better === 'lower') {
+    // Bands ascend, so the better one sits below and its ceiling is the target.
+    if (i === 0) return null;
+    const target = bands[i - 1].upTo as number;
+    return { band: bands[i - 1], target, distance: value - target };
+  }
+
+  // Higher is better: clear the ceiling of the band you are in.
+  if (i >= bands.length - 1) return null;
+  const target = bands[i].upTo as number;
+  return { band: bands[i + 1], target, distance: target - value };
+}
+
 /** Markers this pick is listed as a lever for. */
 export function markersMovedBy(pickId: string): Marker[] {
   return MARKERS.filter((m) => m.levers.includes(pickId));

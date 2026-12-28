@@ -2,7 +2,7 @@ import { assess, settled } from '../lib/assess';
 import { MARKERS } from '../data/markers';
 import { BY_ID } from '../data/picks';
 import { Link } from '../router';
-import type { Readings } from '../lib/readings';
+import { latest, nextBandLabel, type Readings, type Units } from '../lib/readings';
 
 /**
  * The read across all six markers. Not a score: adding a blood pressure to a
@@ -13,10 +13,12 @@ export function Assessment({
   readings,
   today,
   heightCm,
+  units,
 }: {
   readings: Readings;
   today: string;
   heightCm: number | null;
+  units: Units;
 }) {
   const flags = assess(readings, today, heightCm);
   const ok = settled(readings, heightCm);
@@ -51,13 +53,21 @@ export function Assessment({
       <ol className="flags">
         {flags.map((flag) => {
           const lever = BY_ID.get(flag.marker.levers[0]);
+          const last = latest(readings, flag.marker.id);
+          const toGo =
+            flag.kind === 'out-of-range' && last
+              ? nextBandLabel(flag.marker, last.value, heightCm, units)
+              : null;
           return (
             <li key={flag.marker.id}>
               <Link to={`/markers/${flag.marker.id}`} className="flag-row">
                 <span className={`dot ${flag.tone}`} aria-hidden="true" />
                 <span style={{ minWidth: 0 }}>
                   <span className="flag-name">{flag.marker.name}</span>
-                  <span className="flag-detail">{flag.detail}</span>
+                  <span className="flag-detail">
+                    {flag.detail}
+                    {toGo && <> · {toGo}</>}
+                  </span>
                   {flag.kind === 'out-of-range' && lever && (
                     <span className="flag-lever">Biggest lever: {lever.name}</span>
                   )}

@@ -12,6 +12,7 @@ import {
   changeOver,
   daysTracked,
   latest,
+  nextBandLabel,
   series,
   staleness,
   toDisplay,
@@ -89,7 +90,7 @@ export function MarkersView({
       </div>
 
       <div className="stack" style={{ marginBottom: 18 }}>
-        <Assessment readings={readings} today={today} heightCm={heightCm} />
+        <Assessment readings={readings} today={today} heightCm={heightCm} units={units} />
         <Mismatch
           readings={readings}
           log={log}
@@ -195,6 +196,12 @@ function MarkerCard({
       </Link>
 
       <BandScale marker={marker} value={last?.value ?? null} heightCm={heightCm} />
+
+      {last && nextBandLabel(marker, last.value, heightCm, units) && (
+        <span className="small next-band">
+          {nextBandLabel(marker, last.value, heightCm, units)}
+        </span>
+      )}
 
       <ReadingInput
         marker={marker}

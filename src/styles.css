@@ -279,3 +279,5 @@ select:disabled { opacity: 0.5; }
 .mismatch { border-color: color-mix(in srgb, var(--amber) 35%, var(--border)); }
 .link { background: none; border: 0; color: var(--muted); padding: 8px; font-size: 0.85rem;
   text-decoration: underline; text-underline-offset: 3px; width: 100%; }
+.next-band { color: var(--accent); }
+.chip.next-chip { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, transparent); background: none; }

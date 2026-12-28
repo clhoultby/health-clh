@@ -7,6 +7,7 @@ import {
   changeOver,
   daysTracked,
   latest,
+  nextBandLabel,
   series,
   staleness,
   toDisplay,
@@ -61,6 +62,11 @@ export function MarkerView({
           {band && <span className={`chip tone-${band.tone}`}>{band.label}</span>}
           {last && relativeLabel(marker, readings, last.value) && (
             <span className="chip">{relativeLabel(marker, readings, last.value)}</span>
+          )}
+          {last && nextBandLabel(marker, last.value, heightCm, units) && (
+            <span className="chip next-chip">
+              {nextBandLabel(marker, last.value, heightCm, units)}
+            </span>
           )}
           <span className="small muted">
             {days === null
