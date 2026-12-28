@@ -81,3 +81,40 @@ export function settled(readings: Readings, heightCm: number | null): Marker[] {
     return band !== null && (band.tone === 'good' || band.tone === 'ok');
   });
 }
+
+/**
+ * Picks ranked by how much they would move the numbers that are actually out
+ * of range, with the goal ranking as the tail-breaker. Returns a full ordering
+ * so it can seed onboarding whether or not anything has been measured.
+ *
+ * A pick that is the top lever for an alerting marker outranks one that is the
+ * third lever for a merely watched marker. Nothing here is a measurement -- it
+ * is an ordering of judgements -- but it is at least an ordering of judgements
+ * about *your* numbers rather than about a goal you picked from three options.
+ */
+export function rankByRead(flags: Flag[], goalOrder: string[]): string[] {
+  const score = new Map<string, number>();
+
+  for (const flag of flags) {
+    // Only a reading that is genuinely out of range earns a say. A marker you
+    // have never measured says nothing about which pick to take up.
+    if (flag.kind !== 'out-of-range') continue;
+    const weight = flag.tone === 'alert' ? 3 : 2;
+    flag.marker.levers.forEach((id, i) => {
+      // Earlier levers are the stronger ones for that marker.
+      score.set(id, (score.get(id) ?? 0) + weight / (i + 1));
+    });
+  }
+
+  const goalRank = new Map(goalOrder.map((id, i) => [id, i]));
+  return [...new Set([...score.keys(), ...goalOrder])].sort(
+    (a, b) =>
+      (score.get(b) ?? 0) - (score.get(a) ?? 0) ||
+      (goalRank.get(a) ?? 999) - (goalRank.get(b) ?? 999),
+  );
+}
+
+/** True when any reading is out of range, so the read has something to say. */
+export function hasVerdict(flags: Flag[]): boolean {
+  return flags.some((f) => f.kind === 'out-of-range');
+}

@@ -1,11 +1,17 @@
 import { useState } from 'react';
 import { GradeChip, SiteFooter } from '../components';
-import { GOALS, HIGH_LEVERAGE, PICKS, picksForGoal, type Goal } from '../data/picks';
-import { STARTING_PICKS, suggested, UNLOCK_WINDOW } from '../lib/settings';
+import { BY_ID, GOALS, HIGH_LEVERAGE, PICKS, type Goal } from '../data/picks';
+import { STARTING_PICKS, UNLOCK_WINDOW } from '../lib/settings';
 
 export function OnboardingView({
+  rankFor,
+  fromRead,
   onStart,
 }: {
+  /** Full ordering of pick ids for a goal, read-aware where readings exist. */
+  rankFor: (goal: Goal) => string[];
+  /** Whether that ordering is driven by actual readings rather than the goal. */
+  fromRead: boolean;
   onStart: (ids: string[], goal: Goal | null) => void;
 }) {
   const [goal, setGoal] = useState<Goal | null>(null);
@@ -16,7 +22,7 @@ export function OnboardingView({
       <GoalStep
         onPick={(g) => {
           setGoal(g);
-          setChosen(suggested(g));
+          setChosen(rankFor(g).slice(0, STARTING_PICKS));
         }}
       />
     );
@@ -25,6 +31,8 @@ export function OnboardingView({
   return (
     <PickStep
       goal={goal}
+      order={rankFor(goal)}
+      fromRead={fromRead}
       chosen={chosen}
       setChosen={setChosen}
       onBack={() => setChosen(null)}
@@ -64,18 +72,22 @@ function GoalStep({ onPick }: { onPick: (goal: Goal) => void }) {
 
 function PickStep({
   goal,
+  order,
+  fromRead,
   chosen,
   setChosen,
   onBack,
   onStart,
 }: {
   goal: Goal;
+  order: string[];
+  fromRead: boolean;
   chosen: string[];
   setChosen: (ids: string[]) => void;
   onBack: () => void;
   onStart: () => void;
 }) {
-  const ordered = picksForGoal(goal);
+  const ordered = order.flatMap((id) => BY_ID.get(id) ?? []);
   const full = chosen.length === STARTING_PICKS;
 
   function toggle(id: string) {
@@ -98,8 +110,11 @@ function PickStep({
       </header>
 
       <p className="prose muted" style={{ marginBottom: 16 }}>
-        These are ordered by how much they matter for {GOALS[goal].phrase}. The top
-        three are already chosen. Hold them at 80% for {UNLOCK_WINDOW} days and a fourth unlocks.
+        {fromRead
+          ? 'These are ordered by what your own numbers say, not by a goal — the picks that move the readings currently outside their ranges come first.'
+          : `These are ordered by how much they matter for ${GOALS[goal].phrase}.`}{' '}
+        The top three are already chosen. Hold them at 80% for {UNLOCK_WINDOW} days and a fourth
+        unlocks.
       </p>
 
       {full && (

@@ -275,3 +275,5 @@ select:disabled { opacity: 0.5; }
 .flag-detail { display: block; color: var(--muted); font-size: 0.82rem; margin-top: 1px; }
 .flag-lever { display: block; color: var(--accent); font-size: 0.8rem; margin-top: 3px; }
 .flag-row .chev { margin-left: auto; align-self: center; }
+
+.mismatch { border-color: color-mix(in srgb, var(--amber) 35%, var(--border)); }

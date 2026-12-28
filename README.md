@@ -12,6 +12,7 @@ The tracker has opinions:
 - **No streaks.** It tracks missing twice in a row, which is what predicts quitting, rather than a counter that punishes one bad day.
 - **The picks are ranked, not levelled.** Choose a goal — lose weight, be less stressed, live longer — and the list reorders by leverage.
 - **Measure often, read slowly.** Every marker plots raw readings as dots under a seven-day average. Read the line, never the dot.
+- **Suggested, never imposed.** The read seeds the starting three, drives which pick unlocks next, and prompts when your worst number's biggest lever isn't on your list. It never swaps anything by itself — markers wobble, and auto-swapping would churn habits faster than they could form.
 - **A read, not a score.** The front page ranks what is out of range, never measured, or stale — worst first, each with its biggest lever. No composite health score: adding a blood pressure to a VO₂max gives a number with no units and fake precision.
 - **No invented cutoffs.** Bands come from NICE (blood pressure, waist) and the Cooper Institute norms (VO₂max). Where no range is defensible, the marker has no bands and shows only direction — squat strength and weight are the examples.
 

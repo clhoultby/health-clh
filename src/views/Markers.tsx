@@ -4,7 +4,10 @@ import { bandFor, bandsOf, MARKERS, type Marker } from '../data/markers';
 import { BandScale, Delta, ReadingInput, relativeLabel, TrendChart } from '../reading';
 import { Link } from '../router';
 import { Assessment } from './Assessment';
+import { Mismatch } from './Mismatch';
 import { HeightField } from './HeightField';
+import type { Settings } from '../lib/settings';
+import type { Log } from '../lib/streak';
 import {
   changeOver,
   daysTracked,
@@ -33,6 +36,10 @@ export function MarkersView({
   onUnits,
   onHeight,
   onClear,
+  settings,
+  log,
+  onActivate,
+  onSwap,
 }: {
   readings: Readings;
   today: string;
@@ -42,6 +49,10 @@ export function MarkersView({
   onUnits: (units: Units) => void;
   onHeight: (cm: number | null) => void;
   onClear: () => void;
+  settings: Settings;
+  log: Log;
+  onActivate: (id: string) => void;
+  onSwap: (outId: string, inId: string) => void;
 }) {
   const [confirming, setConfirming] = useState(false);
   const measured = MARKERS.filter((m) => latest(readings, m.id) !== null).length;
@@ -75,8 +86,16 @@ export function MarkersView({
         <HeightField heightCm={heightCm} units={units} onHeight={onHeight} />
       </div>
 
-      <div style={{ marginBottom: 18 }}>
+      <div className="stack" style={{ marginBottom: 18 }}>
         <Assessment readings={readings} today={today} heightCm={heightCm} />
+        <Mismatch
+          readings={readings}
+          log={log}
+          settings={settings}
+          today={today}
+          onActivate={onActivate}
+          onSwap={onSwap}
+        />
       </div>
 
       <div className="stack">

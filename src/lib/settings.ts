@@ -158,7 +158,19 @@ export function useSettings() {
     });
   }, []);
 
+  /**
+   * Replace one active pick with another. The window restarts, which is
+   * deliberate: swapping repeatedly should not also earn you a fourth pick.
+   */
+  const swap = useCallback((outId: string, inId: string) => {
+    setSettings((prev) => {
+      if (!(outId in prev.addedAt) || inId in prev.addedAt) return prev;
+      const { [outId]: _dropped, ...rest } = prev.addedAt;
+      return { ...prev, addedAt: { ...rest, [inId]: isoDate() } };
+    });
+  }, []);
+
   const reset = useCallback(() => setSettings(BLANK), []);
 
-  return { settings, start, setGoal, setUnits, setHeight, activate, deactivate, reset };
+  return { settings, start, setGoal, setUnits, setHeight, activate, deactivate, swap, reset };
 }

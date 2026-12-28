@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { assess, settled } from './assess';
+import { assess, hasVerdict, rankByRead, settled } from './assess';
 import { MARKERS } from '../data/markers';
 import type { Readings } from './readings';
 
@@ -102,5 +102,78 @@ describe('settled', () => {
     const ids = settled(all(HEALTHY), HEIGHT).map((m) => m.id);
     expect(ids).not.toContain('squat5rm');
     expect(settled({}, HEIGHT)).toEqual([]);
+  });
+});
+
+describe('rankByRead', () => {
+  const GOAL = [
+    'sleep', 'protein', 'steps', 'squat', 'zone2', 'oats',
+    'crucifers', 'cyclic-sighing', 'creatine', 'olive-oil', 'blueberries', 'full-rom',
+  ];
+
+  it('falls back to the goal order when nothing is out of range', () => {
+    expect(rankByRead(assess(all(HEALTHY), TODAY, HEIGHT), GOAL)).toEqual(GOAL);
+  });
+
+  it('returns a full ordering with no duplicates', () => {
+    const flags = assess(all({ ...HEALTHY, bp: 155 }), TODAY, HEIGHT);
+    const ranked = rankByRead(flags, GOAL);
+    expect(new Set(ranked).size).toBe(ranked.length);
+    expect(new Set(ranked)).toEqual(new Set(GOAL));
+  });
+
+  it('promotes the top lever of an out-of-range marker', () => {
+    // Blood pressure's first lever is crucifers, which sits 7th by goal.
+    const flags = assess(all({ ...HEALTHY, bp: 155 }), TODAY, HEIGHT);
+    expect(rankByRead(flags, GOAL)[0]).toBe('crucifers');
+  });
+
+  it('raises a marker\'s own lever when that marker is the more severe one', () => {
+    // Crucifers is a lever for blood pressure and nothing else, so its
+    // standing tracks blood pressure's severity alone.
+    const bpWorse = rankByRead(
+      assess(all({ ...HEALTHY, bp: 155, vo2max: 36 }), TODAY, HEIGHT), // alert / watch
+      GOAL,
+    );
+    const vo2Worse = rankByRead(
+      assess(all({ ...HEALTHY, bp: 142, vo2max: 30 }), TODAY, HEIGHT), // watch / alert
+      GOAL,
+    );
+    expect(bpWorse.indexOf('crucifers')).toBeLessThan(vo2Worse.indexOf('crucifers'));
+  });
+
+  it('lets breadth beat severity, which is the intended trade', () => {
+    // Zone 2 is a lever for both the alerting marker and the watched one;
+    // crucifers serves only the alerting one. Breadth wins, on purpose --
+    // one habit that moves two bad numbers beats one that moves a worse one.
+    const ranked = rankByRead(
+      assess(all({ ...HEALTHY, bp: 155, vo2max: 36 }), TODAY, HEIGHT),
+      GOAL,
+    );
+    expect(ranked.indexOf('zone2')).toBeLessThan(ranked.indexOf('crucifers'));
+  });
+
+  it('rewards a pick that is a lever for more than one bad number', () => {
+    // Steps levers waist, weight, bp, rhr and vo2max; with waist and vo2max
+    // both out it should outrank a pick serving only one of them.
+    const flags = assess(all({ ...HEALTHY, waist: 110, vo2max: 30 }), TODAY, HEIGHT);
+    const ranked = rankByRead(flags, GOAL);
+    expect(ranked.indexOf('steps')).toBeLessThan(ranked.indexOf('oats'));
+  });
+
+  it('ignores markers that were never measured', () => {
+    // An empty log flags everything as never-measured, which must not vote.
+    expect(rankByRead(assess({}, TODAY, HEIGHT), GOAL)).toEqual(GOAL);
+  });
+});
+
+describe('hasVerdict', () => {
+  it('is false when nothing is out of range', () => {
+    expect(hasVerdict(assess(all(HEALTHY), TODAY, HEIGHT))).toBe(false);
+    expect(hasVerdict(assess({}, TODAY, HEIGHT))).toBe(false);
+  });
+
+  it('is true once a reading is outside its band', () => {
+    expect(hasVerdict(assess(all({ ...HEALTHY, bp: 142 }), TODAY, HEIGHT))).toBe(true);
   });
 });

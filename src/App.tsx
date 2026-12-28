@@ -1,5 +1,7 @@
 import { BY_ID } from './data/picks';
 import { MARKER_BY_ID } from './data/markers';
+import { GOALS, type Goal } from './data/picks';
+import { assess, hasVerdict, rankByRead } from './lib/assess';
 import { isoDate } from './lib/streak';
 import { useLog } from './lib/storage';
 import { useSettings } from './lib/settings';
@@ -25,7 +27,7 @@ const TABS: [string, string][] = [
 export function App() {
   const path = usePath();
   const { log, toggle, clear } = useLog();
-  const { settings, start, setGoal, setUnits, setHeight, activate, reset } = useSettings();
+  const { settings, start, setGoal, setUnits, setHeight, activate, swap, reset } = useSettings();
   const { readings, record, clearReadings } = useReadings();
 
   // Read the date once per render rather than per card, so a checklist
@@ -43,11 +45,18 @@ export function App() {
   const markerId = path.startsWith('/markers/') ? path.slice('/markers/'.length) : null;
   const marker = markerId ? MARKER_BY_ID.get(markerId) : undefined;
 
+  // The read drives which picks get suggested, so a pick is proposed because
+  // of a number of yours rather than a goal picked from three options.
+  const flags = assess(readings, today, settings.heightCm);
+  const fromRead = hasVerdict(flags);
+  const rankFor = (goal: Goal) => rankByRead(flags, GOALS[goal].order);
+
   // Until three picks are chosen there is nothing to show but the choosing.
   // The reference side of the site stays reachable, so you can read first.
   const reading = path === '/about' || path.startsWith('/picks') || path.startsWith('/markers');
   const needsOnboarding = !settings.onboarded && (path === '/today' || path === '/progress');
-  if (needsOnboarding && !reading) return <OnboardingView onStart={start} />;
+  if (needsOnboarding && !reading)
+    return <OnboardingView rankFor={rankFor} fromRead={fromRead} onStart={start} />;
 
   return (
     <>
@@ -71,6 +80,7 @@ export function App() {
           today={today}
           onActivate={activate}
           onGoal={setGoal}
+          recommended={fromRead ? rankFor(settings.goal ?? 'longevity') : null}
         />
       ) : markerId ? (
         marker ? (
@@ -95,6 +105,10 @@ export function App() {
           onUnits={setUnits}
           onHeight={setHeight}
           onClear={clearReadings}
+          settings={settings}
+          log={log}
+          onActivate={activate}
+          onSwap={swap}
         />
       ) : path === '/progress' ? (
         <ProgressView log={log} settings={settings} today={today} onClear={clearAll} />

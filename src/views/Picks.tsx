@@ -1,5 +1,5 @@
 import { GradeChip, Masthead, SiteFooter } from '../components';
-import { GOALS, HIGH_LEVERAGE, PICKS, picksForGoal, type Goal } from '../data/picks';
+import { BY_ID, GOALS, HIGH_LEVERAGE, PICKS, picksForGoal, type Goal } from '../data/picks';
 import { Link } from '../router';
 import { canUnlock, UNLOCK_WINDOW, type Settings } from '../lib/settings';
 import type { Log } from '../lib/streak';
@@ -10,15 +10,23 @@ export function PicksView({
   today,
   onActivate,
   onGoal,
+  recommended,
 }: {
   log: Log;
   settings: Settings;
   today: string;
   onActivate: (id: string) => void;
   onGoal: (goal: Goal) => void;
+  /** Read-driven ordering, when any reading is out of range. */
+  recommended: string[] | null;
 }) {
   const unlocked = canUnlock(settings, log, today);
   const ordered = picksForGoal(settings.goal);
+
+  // The unlock suggestion comes from your numbers where there are any, and
+  // falls back to the goal ranking where there are not.
+  const nextUp = (recommended ?? ordered.map((p) => p.id)).find((id) => !(id in settings.addedAt));
+  const suggestion = nextUp ? BY_ID.get(nextUp) : undefined;
 
   return (
     <main className="page">
@@ -44,10 +52,24 @@ export function PicksView({
       </div>
 
       {unlocked && (
-        <div className="unlock ready" style={{ marginBottom: 18 }}>
-          <p className="small">
-            A pick is unlocked. Add one — then it's four, and the clock starts again.
-          </p>
+        <div className="unlock ready stack tight" style={{ marginBottom: 18 }}>
+          {suggestion ? (
+            <>
+              <p className="small">
+                A pick is unlocked.{' '}
+                {recommended
+                  ? 'Based on your readings, this is the one that would move the most:'
+                  : 'Next by leverage for your goal:'}
+              </p>
+              <strong>{suggestion.name}</strong>
+              <button className="btn primary" onClick={() => onActivate(suggestion.id)}>
+                Add {suggestion.habit}
+              </button>
+              <p className="small muted">Or choose any other below.</p>
+            </>
+          ) : (
+            <p className="small">A pick is unlocked. Add one from below.</p>
+          )}
         </div>
       )}
 

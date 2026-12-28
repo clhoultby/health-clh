@@ -48,6 +48,10 @@ const HABITS: [string, string][] = [
     'A single morning\'s weight is mostly water; one blood pressure reading is mostly whatever happened before it. Every marker plots its raw readings as dots under a seven-day average, so you can see how much noise the line is removing — and read the line, never the dot.',
   ],
   [
+    'Suggested, never imposed',
+    'The read picks which habit to suggest — your worst number names its own biggest lever, and that seeds the three you start with, the one that unlocks next, and a prompt when the best lever is missing from your list. It stops at suggesting. Markers wobble enough that auto-swapping would churn your habits faster than any of them could stick, a number out of range does not always mean the lever is the answer, and habits you did not choose do not last. So it offers and you accept.',
+  ],
+  [
     'A read, not a score',
     'The front page assesses across all six markers: what is out of range, what has never been measured, what has gone stale — worst first, each with the pick most likely to move it. It deliberately stops short of a composite health score. Adding a blood pressure to a VO₂max produces a number with no units and no evidence behind it, and the precision it implies is invented.',
   ],
