@@ -28,10 +28,19 @@ export type Settings = {
   units: 'metric' | 'imperial';
   /** In cm. Unlocks waist-to-height ratio, which NICE prefers. */
   heightCm: number | null;
+  /** Pick ids declined from the swap prompt. Never suggested again. */
+  dismissed: string[];
   onboarded: boolean;
 };
 
-const BLANK: Settings = { addedAt: {}, goal: null, units: 'metric', heightCm: null, onboarded: false };
+const BLANK: Settings = {
+  addedAt: {},
+  goal: null,
+  units: 'metric',
+  heightCm: null,
+  dismissed: [],
+  onboarded: false,
+};
 
 export function readSettings(): Settings {
   try {
@@ -55,6 +64,9 @@ export function readSettings(): Settings {
         typeof parsed.heightCm === 'number' && parsed.heightCm >= 100 && parsed.heightCm <= 250
           ? parsed.heightCm
           : null,
+      dismissed: Array.isArray(parsed.dismissed)
+        ? parsed.dismissed.filter((id): id is string => typeof id === 'string' && BY_ID.has(id))
+        : [],
       onboarded: parsed.onboarded === true && Object.keys(addedAt).length > 0,
     };
   } catch {
@@ -166,11 +178,32 @@ export function useSettings() {
     setSettings((prev) => {
       if (!(outId in prev.addedAt) || inId in prev.addedAt) return prev;
       const { [outId]: _dropped, ...rest } = prev.addedAt;
-      return { ...prev, addedAt: { ...rest, [inId]: isoDate() } };
+      return {
+        ...prev,
+        addedAt: { ...rest, [inId]: isoDate() },
+        dismissed: prev.dismissed.filter((x) => x !== inId),
+      };
     });
+  }, []);
+
+  const dismiss = useCallback((id: string) => {
+    setSettings((prev) =>
+      prev.dismissed.includes(id) ? prev : { ...prev, dismissed: [...prev.dismissed, id] },
+    );
   }, []);
 
   const reset = useCallback(() => setSettings(BLANK), []);
 
-  return { settings, start, setGoal, setUnits, setHeight, activate, deactivate, swap, reset };
+  return {
+    settings,
+    start,
+    setGoal,
+    setUnits,
+    setHeight,
+    activate,
+    deactivate,
+    swap,
+    dismiss,
+    reset,
+  };
 }

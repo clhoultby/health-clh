@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { assess, hasVerdict, rankByRead, settled } from './assess';
+import { assess, hasVerdict, rankByRead, settled, spareSlots, uncoveredLever } from './assess';
 import { MARKERS } from '../data/markers';
 import type { Readings } from './readings';
 
@@ -175,5 +175,81 @@ describe('hasVerdict', () => {
 
   it('is true once a reading is outside its band', () => {
     expect(hasVerdict(assess(all({ ...HEALTHY, bp: 142 }), TODAY, HEIGHT))).toBe(true);
+  });
+});
+
+describe('uncoveredLever', () => {
+  const flagsFor = (values: Record<string, number>) => assess(all(values), TODAY, HEIGHT);
+
+  it('suggests the top lever of the worst marker', () => {
+    const found = uncoveredLever(flagsFor({ ...HEALTHY, bp: 155 }), [], []);
+    expect(found?.flag.marker.id).toBe('bp');
+    // Blood pressure's own first lever, not whatever ranks highest overall.
+    expect(found?.pickId).toBe('crucifers');
+  });
+
+  // The bug: it kept proposing swaps forever, because the old code searched a
+  // full ranking of all twelve picks and three are ever active.
+  it('goes quiet once every flagged marker has its top lever active', () => {
+    const flags = flagsFor({ ...HEALTHY, bp: 155, waist: 110, vo2max: 30 });
+    const tops = [...new Set(flags.filter((f) => f.kind === 'out-of-range').map((f) => f.marker.levers[0]))];
+    expect(uncoveredLever(flags, tops, [])).toBe(null);
+  });
+
+  it('moves on to the next flagged marker once the first is covered', () => {
+    const flags = flagsFor({ ...HEALTHY, bp: 155, vo2max: 30 });
+    const first = uncoveredLever(flags, [], [])!;
+    const second = uncoveredLever(flags, [first.pickId], [])!;
+    expect(second.flag.marker.id).not.toBe(first.flag.marker.id);
+    expect(second.pickId).not.toBe(first.pickId);
+  });
+
+  it('only ever names a lever of the marker it blames', () => {
+    const flags = flagsFor({ ...HEALTHY, bp: 155, waist: 110, vo2max: 30 });
+    let active: string[] = [];
+    for (let i = 0; i < 10; i++) {
+      const found = uncoveredLever(flags, active, []);
+      if (!found) break;
+      expect(found.flag.marker.levers).toContain(found.pickId);
+      active = [...active, found.pickId];
+    }
+    // And it terminated rather than running the full ten.
+    expect(uncoveredLever(flags, active, [])).toBe(null);
+  });
+
+  it('respects a dismissal and carries on to the next marker', () => {
+    const flags = flagsFor({ ...HEALTHY, bp: 155, vo2max: 30 });
+    const first = uncoveredLever(flags, [], [])!;
+    const next = uncoveredLever(flags, [], [first.pickId]);
+    expect(next?.pickId).not.toBe(first.pickId);
+  });
+
+  it('says nothing when no reading is out of range', () => {
+    expect(uncoveredLever(flagsFor(HEALTHY), [], [])).toBe(null);
+    expect(uncoveredLever(assess({}, TODAY, HEIGHT), [], [])).toBe(null);
+  });
+});
+
+describe('spareSlots', () => {
+  const flags = assess(all({ ...HEALTHY, bp: 155, waist: 110, vo2max: 30 }), TODAY, HEIGHT);
+  const tops = [...new Set(flags.filter((f) => f.kind === 'out-of-range').map((f) => f.marker.levers[0]))];
+
+  it('treats a pick doing no covering as spare', () => {
+    expect(spareSlots(flags, ['sleep', ...tops.slice(0, 2)])).toEqual(['sleep']);
+  });
+
+  it('never offers up a pick that is covering a bad number', () => {
+    for (const id of tops) expect(spareSlots(flags, [id])).toEqual([]);
+  });
+
+  // The churn loop: swapping a covering pick out just moves the gap, and the
+  // prompt returns naming whatever was displaced.
+  it('is empty when every slot is already covering something', () => {
+    expect(spareSlots(flags, tops)).toEqual([]);
+  });
+
+  it('treats everything as spare when nothing is out of range', () => {
+    const clean = assess(all(HEALTHY), TODAY, HEIGHT);
+    expect(spareSlots(clean, ['sleep', 'protein', 'squat'])).toEqual(['sleep', 'protein', 'squat']);
   });
 });

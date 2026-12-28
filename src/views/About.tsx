@@ -49,7 +49,7 @@ const HABITS: [string, string][] = [
   ],
   [
     'Suggested, never imposed',
-    'The read picks which habit to suggest — your worst number names its own biggest lever, and that seeds the three you start with, the one that unlocks next, and a prompt when the best lever is missing from your list. It stops at suggesting. Markers wobble enough that auto-swapping would churn your habits faster than any of them could stick, a number out of range does not always mean the lever is the answer, and habits you did not choose do not last. So it offers and you accept.',
+    'The read picks which habit to suggest — your worst number names its own biggest lever, and that seeds the three you start with, the one that unlocks next, and a prompt when the best lever is missing from your list. It proposes one swap at a time, only ever a lever of the marker it is blaming, and only when a slot is free that is not already covering something. Take them all, or decline one, and it stops talking. It never swaps anything by itself: markers wobble enough that auto-swapping would churn your habits faster than any of them could stick.',
   ],
   [
     'A read, not a score',

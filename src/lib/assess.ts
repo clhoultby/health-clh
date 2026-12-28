@@ -118,3 +118,49 @@ export function rankByRead(flags: Flag[], goalOrder: string[]): string[] {
 export function hasVerdict(flags: Flag[]): boolean {
   return flags.some((f) => f.kind === 'out-of-range');
 }
+
+/**
+ * The one swap worth proposing: the first out-of-range marker whose own
+ * top lever is not already active.
+ *
+ * Scoped to each marker's *own* first lever rather than a global ranking,
+ * for two reasons. It terminates -- there are only as many candidates as
+ * there are bad numbers, so taking them silences the prompt, where searching
+ * a full ordering of twelve picks never runs out while only three are active.
+ * And it keeps the claim honest: the pick named is always a lever for the
+ * marker being blamed.
+ */
+export function uncoveredLever(
+  flags: Flag[],
+  activeIds: string[],
+  dismissedIds: string[],
+): { flag: Flag; pickId: string } | null {
+  for (const flag of flags) {
+    if (flag.kind !== 'out-of-range') continue;
+
+    const top = flag.marker.levers[0];
+    if (!top || activeIds.includes(top) || dismissedIds.includes(top)) continue;
+
+    return { flag, pickId: top };
+  }
+  return null;
+}
+
+/**
+ * Active picks that are not the top lever of any out-of-range marker, so
+ * giving one up costs no coverage.
+ *
+ * Without this the swap list offers picks that are themselves doing the work,
+ * and trading one lever for another just moves the gap -- the prompt comes
+ * straight back naming whatever you displaced. When nothing is spare, there
+ * is no useful swap to propose and the prompt should hold its tongue.
+ */
+export function spareSlots(flags: Flag[], activeIds: string[]): string[] {
+  const covering = new Set(
+    flags
+      .filter((f) => f.kind === 'out-of-range')
+      .map((f) => f.marker.levers[0])
+      .filter((id): id is string => Boolean(id)),
+  );
+  return activeIds.filter((id) => !covering.has(id));
+}

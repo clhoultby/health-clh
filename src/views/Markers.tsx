@@ -40,6 +40,7 @@ export function MarkersView({
   log,
   onActivate,
   onSwap,
+  onDismiss,
 }: {
   readings: Readings;
   today: string;
@@ -53,6 +54,7 @@ export function MarkersView({
   log: Log;
   onActivate: (id: string) => void;
   onSwap: (outId: string, inId: string) => void;
+  onDismiss: (id: string) => void;
 }) {
   const [confirming, setConfirming] = useState(false);
   const measured = MARKERS.filter((m) => latest(readings, m.id) !== null).length;
@@ -95,6 +97,7 @@ export function MarkersView({
           today={today}
           onActivate={onActivate}
           onSwap={onSwap}
+          onDismiss={onDismiss}
         />
       </div>
 

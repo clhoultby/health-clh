@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { assess, rankByRead } from '../lib/assess';
-import { BY_ID, GOALS } from '../data/picks';
+import { assess, spareSlots, uncoveredLever } from '../lib/assess';
+import { BY_ID } from '../data/picks';
 import { activePicks, canUnlock, type Settings } from '../lib/settings';
 import type { Log } from '../lib/streak';
 import type { Readings } from '../lib/readings';
@@ -18,6 +18,7 @@ export function Mismatch({
   today,
   onActivate,
   onSwap,
+  onDismiss,
 }: {
   readings: Readings;
   log: Log;
@@ -25,22 +26,32 @@ export function Mismatch({
   today: string;
   onActivate: (id: string) => void;
   onSwap: (outId: string, inId: string) => void;
+  onDismiss: (id: string) => void;
 }) {
   const [choosing, setChoosing] = useState(false);
 
+  if (!settings.onboarded) return null;
+
   const flags = assess(readings, today, settings.heightCm);
-  const worst = flags.find((f) => f.kind === 'out-of-range');
-  if (!worst || !settings.onboarded) return null;
+  const found = uncoveredLever(flags, Object.keys(settings.addedAt), settings.dismissed);
 
-  const ranked = rankByRead(flags, GOALS[settings.goal ?? 'longevity'].order);
-  const best = ranked.find((id) => !(id in settings.addedAt));
-  const pick = best ? BY_ID.get(best) : undefined;
+  // Every bad number already has its top lever on the list, or you've said no
+  // to the ones that don't. Either way there is nothing left to propose.
+  if (!found) return null;
 
-  // Everything the read recommends is already on the list. Nothing to say.
+  const pick = BY_ID.get(found.pickId);
   if (!pick) return null;
+  const worst = found.flag;
 
   const unlocked = canUnlock(settings, log, today);
-  const current = activePicks(settings);
+  // Only picks that aren't covering a bad number themselves. Trading one
+  // lever for another moves the gap rather than closing it.
+  const spare = spareSlots(flags, Object.keys(settings.addedAt));
+  const current = activePicks(settings).filter((p) => spare.includes(p.id));
+
+  // Every slot is already on a lever for something that's out of range.
+  // There is no swap worth making, so say nothing.
+  if (current.length === 0 && !unlocked) return null;
 
   return (
     <section className="card stack tight mismatch">
@@ -75,14 +86,21 @@ export function Mismatch({
             </button>
           </div>
         </>
-      ) : unlocked ? (
-        <button className="btn primary wide" onClick={() => onActivate(pick.id)}>
-          Add {pick.habit} — you've earned a new pick
-        </button>
       ) : (
-        <button className="btn wide" onClick={() => setChoosing(true)}>
-          Swap it in
-        </button>
+        <>
+          {unlocked ? (
+            <button className="btn primary wide" onClick={() => onActivate(pick.id)}>
+              Add {pick.habit} — you've earned a new pick
+            </button>
+          ) : (
+            <button className="btn wide" onClick={() => setChoosing(true)}>
+              Swap it in
+            </button>
+          )}
+          <button className="link" onClick={() => onDismiss(pick.id)}>
+            Not this one — stop suggesting it
+          </button>
+        </>
       )}
 
       {worst.marker.id === 'bp' && (
