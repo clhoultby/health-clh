@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Masthead, SiteFooter } from '../components';
 import { bandFor, MARKERS, type Marker } from '../data/markers';
-import { BandScale, Delta, ReadingInput, TrendChart } from '../reading';
+import { BandScale, Delta, ReadingInput, relativeLabel, TrendChart } from '../reading';
 import { Link } from '../router';
 import {
   changeOver,
@@ -50,9 +50,10 @@ export function MarkersView({
       {measured === 0 && (
         <div className="unlock" style={{ marginBottom: 18, textAlign: 'left' }}>
           <p className="prose small">
-            Nothing measured yet. Start with <strong>waist</strong> and <strong>weight</strong> —
-            you already own the kit — and add blood pressure when a cuff arrives. One number taken
-            today is worth more than a pick you read about.
+            Nothing measured yet. You already have everything you need for{' '}
+            <strong>blood pressure</strong>, <strong>waist</strong> and <strong>weight</strong> —
+            and blood pressure is the one worth doing first. One number taken today is worth more
+            than a pick you read about.
           </p>
         </div>
       )}
@@ -145,6 +146,9 @@ function MarkerCard({
         <div className="row baseline" style={{ gap: 6 }}>
           <span className="stat big">{last ? shown(last.value) : '—'}</span>
           <span className="small muted">{unitLabel(marker, units)}</span>
+          {last && relativeLabel(marker, readings, last.value) && (
+            <span className="small muted">· {relativeLabel(marker, readings, last.value)}</span>
+          )}
           <span className="small muted" style={{ marginLeft: 'auto' }}>
             {days === null ? 'never measured' : days === 0 ? 'today' : `${days} ${days === 1 ? 'day' : 'days'} ago`}
             {' ›'}

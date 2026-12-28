@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { bandFor, type Marker } from './data/markers';
+import { bandFor, MARKER_BY_ID, type Marker } from './data/markers';
 import {
   LIMITS,
   isPlausible,
+  latest,
   toDisplay,
   toStored,
   unitLabel,
@@ -87,6 +88,18 @@ export function ReadingInput({
       )}
     </>
   );
+}
+
+/**
+ * "1.52× bodyweight", for markers that mean more as a ratio than as a number.
+ * Null when the other marker has never been recorded.
+ */
+export function relativeLabel(marker: Marker, readings: Readings, value: number): string | null {
+  if (!marker.relativeTo) return null;
+  const base = latest(readings, marker.relativeTo.markerId);
+  if (!base || base.value <= 0) return null;
+  // Both sides are stored in the same unit, so the ratio needs no conversion.
+  return `${(value / base.value).toFixed(2)}× ${marker.relativeTo.noun}`;
 }
 
 /** The bands as a row of segments, with the current one marked. */

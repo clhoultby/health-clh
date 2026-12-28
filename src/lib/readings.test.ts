@@ -121,7 +121,7 @@ describe('isPlausible', () => {
     expect(isPlausible(128, 'bp')).toBe(true);
     expect(isPlausible(58, 'rhr')).toBe(true);
     expect(isPlausible(44.2, 'vo2max')).toBe(true);
-    expect(isPlausible(52, 'grip')).toBe(true);
+    expect(isPlausible(110, 'squat5rm')).toBe(true);
   });
 
   it('rejects a mistyped decimal point', () => {

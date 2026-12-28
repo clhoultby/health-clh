@@ -24,7 +24,7 @@ export const LIMITS: Record<string, { min: number; max: number }> = {
   bp: { min: 60, max: 260 },
   rhr: { min: 25, max: 220 },
   vo2max: { min: 10, max: 100 },
-  grip: { min: 5, max: 120 },
+  squat5rm: { min: 20, max: 400 },
 };
 
 export function isPlausible(value: number, markerId: string): boolean {

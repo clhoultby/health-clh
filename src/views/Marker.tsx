@@ -1,7 +1,7 @@
 import { BackLink, GradeChip, SiteFooter } from '../components';
 import { bandFor, type Marker } from '../data/markers';
 import { BY_ID } from '../data/picks';
-import { BandScale, Delta, ReadingInput, TrendChart } from '../reading';
+import { BandScale, Delta, ReadingInput, relativeLabel, TrendChart } from '../reading';
 import { Link } from '../router';
 import {
   changeOver,
@@ -56,6 +56,9 @@ export function MarkerView({
         <h1>{last ? `${shown(last.value)} ${unit}` : 'Not measured yet'}</h1>
         <div className="row wrap" style={{ marginTop: 6 }}>
           {band && <span className={`chip tone-${band.tone}`}>{band.label}</span>}
+          {last && relativeLabel(marker, readings, last.value) && (
+            <span className="chip">{relativeLabel(marker, readings, last.value)}</span>
+          )}
           <span className="small muted">
             {days === null
               ? 'No reading recorded'

@@ -63,16 +63,30 @@ describe('bands', () => {
   });
 
   it('returns null where no bands were published', () => {
-    const grip = MARKER_BY_ID.get('grip')!;
-    expect(grip.bands).toBeUndefined();
-    expect(bandFor(grip, 50)).toBe(null);
+    for (const id of ['squat5rm', 'weight']) {
+      const marker = MARKER_BY_ID.get(id)!;
+      expect(marker.bands, id).toBeUndefined();
+      expect(bandFor(marker, 50), id).toBe(null);
+    }
+  });
+});
+
+describe('relativeTo', () => {
+  it('only points at markers that exist and share a unit', () => {
+    for (const marker of MARKERS) {
+      if (!marker.relativeTo) continue;
+      const base = MARKER_BY_ID.get(marker.relativeTo.markerId);
+      expect(base, marker.id).toBeDefined();
+      // A ratio across different units would be meaningless.
+      expect(base!.convert, marker.id).toBe(marker.convert);
+    }
   });
 });
 
 describe('markersMovedBy', () => {
   it('finds markers from the pick side', () => {
     expect(markersMovedBy('zone2').map((m) => m.id)).toContain('vo2max');
-    expect(markersMovedBy('squat').map((m) => m.id)).toContain('grip');
+    expect(markersMovedBy('squat').map((m) => m.id)).toContain('squat5rm');
   });
 
   it('is empty for a pick wired to nothing', () => {

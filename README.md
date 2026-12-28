@@ -2,7 +2,7 @@
 
 A health optimisation site at **[health.clh365.net](https://health.clh365.net)**.
 
-It opens with **six numbers you can measure yourself** — blood pressure, waist, resting heart rate, VO₂max, grip strength, weight — and treats the twelve evidence-based picks as *what you do about them*. Every marker lists the picks that move it; every pick lists the markers it should show up in.
+It opens with **six numbers you can measure yourself** — blood pressure, waist, resting heart rate, VO₂max, squat strength, weight — and treats the twelve evidence-based picks as *what you do about them*. Every marker lists the picks that move it; every pick lists the markers it should show up in.
 
 That inversion is deliberate. Optimisation needs a measurable objective, levers, and feedback. A checklist is levers only — you can tick boxes for six months and never learn whether any of it worked.
 
@@ -12,7 +12,7 @@ The tracker has opinions:
 - **No streaks.** It tracks missing twice in a row, which is what predicts quitting, rather than a counter that punishes one bad day.
 - **The picks are ranked, not levelled.** Choose a goal — lose weight, be less stressed, live longer — and the list reorders by leverage.
 - **Measure often, read slowly.** Every marker plots raw readings as dots under a seven-day average. Read the line, never the dot.
-- **No invented cutoffs.** Bands come from NICE (blood pressure, waist) and the Cooper Institute norms (VO₂max). Where a range could not be verified for the intended reader, the marker has no bands and shows only direction — grip strength is the example.
+- **No invented cutoffs.** Bands come from NICE (blood pressure, waist) and the Cooper Institute norms (VO₂max). Where no range is defensible, the marker has no bands and shows only direction — squat strength and weight are the examples.
 
 Static site on Cloudflare Workers, with everything personal kept in `localStorage`. The only server-side state is the push subscription behind the optional daily reminder.
 
@@ -52,10 +52,10 @@ Reference ranges are the part most easily got wrong, so they are sourced rather 
 | Marker | Bands from | Note |
 |---|---|---|
 | Blood pressure | NICE NG136 | **Home** thresholds (135/85), not the clinic ones (140/90). Clinic readings run high; using them on a home cuff lets real hypertension read as normal. |
-| Waist | NICE / NHS | Men of white European background. Roughly 4 cm lower for South Asian, Chinese, Japanese and African Caribbean men. |
+| Waist | NICE / NHS | Set for men of white European background. About 4 cm lower for South Asian, Chinese, Japanese and African Caribbean men. |
 | VO₂max | Cooper Institute norms via ACSM | Men aged 30–39 only. The same number is Average at 35 and Excellent at 60. |
 | Resting heart rate | Cohort literature | ~80 bpm is the cut-off that repeatedly separates higher risk. |
-| Grip strength | *(none)* | Deliberately unbanded. PURE supports a gradient — 5 kg matters — not a line. |
+| Squat strength | *(none)* | Deliberately unbanded. Momma supports strength *training* lowering mortality; nothing attaches a specific barbell number to an outcome. Shown as a multiple of bodyweight, which is the number that travels. |
 | Weight | *(none)* | Uninterpretable without height, and BMI cannot see fat distribution. Trend only. |
 
 Those caveats are not footnotes: each is on its marker card, because bands for the wrong age or sex are worse than no bands.

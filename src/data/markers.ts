@@ -36,6 +36,8 @@ export type Marker = {
   claim: string;
   why: string[];
   evidence: { label: string; url: string }[];
+  /** Also show this as a multiple of another marker, where that means more. */
+  relativeTo?: { markerId: string; noun: string };
   /** Pick ids that move this marker, strongest first. */
   levers: string[];
   /** What the number doesn't tell you, and who these bands are not for. */
@@ -50,7 +52,7 @@ export const MARKERS: Marker[] = [
     unit: 'mmHg',
     better: 'lower',
     how: 'Seated, back supported, feet flat, arm at heart height. Morning, before coffee. Rest five minutes first, take two readings a minute apart and record the second. Record the systolic — the top, larger number.',
-    kit: 'Home upper-arm cuff, about £20. Wrist cuffs are less reliable.',
+    kit: 'The upper-arm cuff you already have. If it is a wrist one, those read less reliably.',
     decimals: 0,
     // NICE NG136 home-monitoring thresholds. These are LOWER than the clinic
     // numbers most people quote: home 135/85 confirms what clinic 140/90
@@ -111,7 +113,7 @@ export const MARKERS: Marker[] = [
     ],
     levers: ['steps', 'protein', 'zone2', 'squat'],
     caveat:
-      'These bands are for men of white European background. For men of South Asian, Chinese, Japanese or African Caribbean background the thresholds are roughly 4 cm lower, so 90 cm rather than 94. Measure the same way every time — technique moves this number more than a fortnight of effort does.',
+      'These are the thresholds for men of white European background, which is the right set for you. They sit about 4 cm lower for men of South Asian, Chinese, Japanese or African Caribbean background. Measure the same way every time — technique moves this number more than a fortnight of effort does.',
   },
   {
     id: 'rhr',
@@ -184,29 +186,35 @@ export const MARKERS: Marker[] = [
       'These bands are for men aged 30–39 and are wrong for anyone else — the same number is Average at 35 and Excellent at 60. A watch estimate is an estimate: it is derived from heart rate and pace, drifts with fit and conditions, and is best read as a trend in one device rather than a true value.',
   },
   {
-    id: 'grip',
-    name: 'Grip strength',
-    short: 'Grip',
+    id: 'squat5rm',
+    name: 'Squat strength',
+    short: 'Squat',
     unit: 'kg',
     better: 'higher',
     convert: 'mass',
-    how: 'Seated, elbow at 90°, upper arm against your side. Squeeze hard for about three seconds. Best of three on your dominant hand, same hand every time.',
-    kit: 'Hand dynamometer, about £15.',
+    relativeTo: { markerId: 'weight', noun: 'bodyweight' },
+    how: 'The heaviest you squatted for a set of five, to depth, with all five reps made. Record it after a session you actually completed — not a session you nearly completed.',
+    kit: 'A barbell. barbell.clh365.net already logs this, so it is a copy-across rather than a new measurement.',
     decimals: 1,
-    claim: 'In 139,691 people, grip strength predicted death better than systolic blood pressure did.',
+    claim: 'Strength training is associated with 10–17% lower risk of death, cardiovascular disease, cancer and diabetes — at 30–60 minutes a week.',
     why: [
-      'The PURE study followed 139,691 people across seventeen countries. Each 5 kg decline in grip strength was associated with a 16% higher risk of death from any cause and 17% higher cardiovascular death — and grip outperformed systolic blood pressure as a predictor of mortality (HR 1.37 against 1.15).',
-      'It is a proxy for whole-body strength and muscle mass, which is what actually determines whether your seventies involve stairs. Fifteen pounds and ten seconds a month is an absurd amount of signal for the cost.',
+      'This replaces grip strength, which was a proxy for whole-body strength measured in a way that had nothing to do with your training. A squat number moves when the squat pick is working and stalls when it is not, which is the entire point of measuring anything here.',
+      'Momma’s 2022 review pooled sixteen cohorts: muscle-strengthening activity was associated with 10–17% lower risk of all-cause mortality, cardiovascular disease, total cancer, diabetes and lung cancer, peaking at just 30–60 minutes a week.',
+      'Relative strength is the number that travels. Shown against your bodyweight, the same squat improves when you get stronger and improves again when you get lighter — which is the direction of travel either way.',
     ],
     evidence: [
       {
-        label: 'Leong et al., Lancet 2015 — PURE: prognostic value of grip strength, n = 139,691',
-        url: 'https://pubmed.ncbi.nlm.nih.gov/25982160/',
+        label: 'Momma et al., Br J Sports Med 2022 — muscle-strengthening activities and mortality: 16 cohort studies',
+        url: 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9209691/',
+      },
+      {
+        label: 'Yang et al., JAMA Netw Open 2019 — push-up capacity and cardiovascular events, n = 1,104',
+        url: 'https://jamanetwork.com/journals/jamanetworkopen/fullarticle/2724778',
       },
     ],
     levers: ['squat', 'protein', 'creatine'],
     caveat:
-      'Deliberately banded-free: population norms vary enough by device, age and country that I would rather show you your own direction than invent a cutoff. What the evidence supports is the gradient — 5 kg matters — not a line you pass. Dynamometers also disagree with each other, so compare only against your own earlier readings on the same device.',
+      'Deliberately unbanded, and the reason is worth being straight about: there is good evidence that strength training lowers mortality, and no evidence at all attaching a specific barbell number to an outcome. The bodyweight multiples you see quoted in gyms are convention, not epidemiology. If you want a strength-ish test that does have a hard endpoint behind it, push-up capacity is the one — 1,104 men, and those managing more than 40 had far fewer cardiovascular events over ten years than those under 10. It is upper-body endurance rather than strength, which is why it is a footnote here and not the marker.',
   },
   {
     id: 'weight',
