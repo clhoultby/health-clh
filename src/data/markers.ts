@@ -274,11 +274,24 @@ export function bandsOf(marker: Marker, heightCm: number | null): Band[] | undef
   return marker.bands;
 }
 
+/**
+ * Which band a value falls in, by position.
+ *
+ * Position rather than the band object itself, because `withHeight` builds a
+ * fresh array of fresh objects on every call -- so a band from one call is
+ * never `===` a band from another, and comparing them by identity silently
+ * fails to match. Callers that need to mark the current band must compare
+ * indices against the same array they are rendering.
+ */
+export function bandIndex(bands: Band[], value: number): number {
+  return bands.findIndex((b) => b.upTo === null || value <= b.upTo);
+}
+
 /** The band a value falls in, or null for markers that have none. */
 export function bandFor(marker: Marker, value: number, heightCm: number | null = null): Band | null {
   const bands = bandsOf(marker, heightCm);
   if (!bands) return null;
-  return bands.find((b) => b.upTo === null || value <= b.upTo) ?? null;
+  return bands[bandIndex(bands, value)] ?? null;
 }
 
 /** Markers this pick is listed as a lever for. */

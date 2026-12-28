@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { bandFor, bandsOf, type Marker } from './data/markers';
+import { bandIndex, bandsOf, type Marker } from './data/markers';
 import {
   LIMITS,
   isPlausible,
@@ -114,14 +114,18 @@ export function BandScale({
 }) {
   const bands = bandsOf(marker, heightCm);
   if (!bands) return null;
-  const current = value === null ? null : bandFor(marker, value, heightCm);
+  const current = value === null ? -1 : bandIndex(bands, value);
 
   return (
-    <div className="bands" role="img" aria-label={current ? `Band: ${current.label}` : 'No reading yet'}>
-      {bands.map((band) => (
+    <div
+      className="bands"
+      role="img"
+      aria-label={current >= 0 ? `Band: ${bands[current].label}` : 'No reading yet'}
+    >
+      {bands.map((band, i) => (
         <span
           key={band.label}
-          className={`band ${band.tone}${band === current ? ' current' : ''}`}
+          className={`band ${band.tone}${i === current ? ' current' : ''}`}
           title={band.label}
         />
       ))}

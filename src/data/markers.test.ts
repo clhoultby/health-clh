@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bandFor, MARKERS, markersMovedBy, MARKER_BY_ID } from './markers';
+import { bandFor, bandIndex, bandsOf, MARKERS, markersMovedBy, MARKER_BY_ID } from './markers';
 import { BY_ID } from './picks';
 
 describe('markers', () => {
@@ -91,5 +91,57 @@ describe('markersMovedBy', () => {
 
   it('is empty for a pick wired to nothing', () => {
     expect(markersMovedBy('full-rom')).toEqual([]);
+  });
+});
+
+describe('bandIndex', () => {
+  const waist = MARKER_BY_ID.get('waist')!;
+  const HEIGHT = 178;
+
+  // The bug: BandScale rendered one bands array and asked bandFor for the
+  // current band, which built a second array. Identity never matched, so the
+  // highlight never appeared for waist once a height was set.
+  it('height-aware bands are freshly built, so identity cannot be used', () => {
+    const a = bandsOf(waist, HEIGHT)!;
+    const b = bandsOf(waist, HEIGHT)!;
+    expect(a).not.toBe(b);
+    expect(a[2]).not.toBe(b[2]);
+    expect(a).toEqual(b);
+  });
+
+  it('finds the position of the band a value falls in', () => {
+    const bands = bandsOf(waist, HEIGHT)!;
+    // 0.5 x 178 = 89.0, 0.6 x 178 = 106.8
+    expect(bandIndex(bands, 85)).toBe(0);
+    expect(bandIndex(bands, 95)).toBe(1);
+    expect(bandIndex(bands, 111)).toBe(2);
+  });
+
+  it('marks 111 cm on a 178 cm frame as the top band', () => {
+    const bands = bandsOf(waist, HEIGHT)!;
+    const i = bandIndex(bands, 111);
+    expect(bands[i].tone).toBe('alert');
+    expect(bands[i].label).toContain('High');
+  });
+
+  it('agrees with bandFor for every marker and band', () => {
+    for (const marker of MARKERS) {
+      for (const height of [null, HEIGHT]) {
+        const bands = bandsOf(marker, height);
+        if (!bands) continue;
+        for (const probe of [10, 50, 89, 95, 106, 111, 140, 300]) {
+          const i = bandIndex(bands, probe);
+          expect(bands[i], `${marker.id} @ ${probe}`).toEqual(bandFor(marker, probe, height));
+        }
+      }
+    }
+  });
+
+  it('always lands somewhere, since the last band is open', () => {
+    for (const marker of MARKERS) {
+      const bands = bandsOf(marker, HEIGHT);
+      if (!bands) continue;
+      expect(bandIndex(bands, Number.MAX_SAFE_INTEGER), marker.id).toBe(bands.length - 1);
+    }
   });
 });

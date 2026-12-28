@@ -1,5 +1,5 @@
 import { BackLink, GradeChip, SiteFooter } from '../components';
-import { bandFor, bandsOf, type Marker } from '../data/markers';
+import { bandFor, bandIndex, bandsOf, type Marker } from '../data/markers';
 import { BY_ID } from '../data/picks';
 import { BandScale, Delta, ReadingInput, relativeLabel, TrendChart } from '../reading';
 import { Link } from '../router';
@@ -43,6 +43,7 @@ export function MarkerView({
   const heightCm = settings.heightCm;
   const band = last ? bandFor(marker, last.value, heightCm) : null;
   const bands = bandsOf(marker, heightCm);
+  const currentBand = bands && last ? bandIndex(bands, last.value) : -1;
   const points = series(readings, marker.id, today, CHART_DAYS);
   const unit = unitLabel(marker, units);
   const shown = (value: number) => toDisplay(value, marker, units).toFixed(marker.decimals);
@@ -129,7 +130,7 @@ export function MarkerView({
                       ? `Up to ${shown(b.upTo)} ${unit}`
                       : `${shown(lower + step)}–${shown(b.upTo)} ${unit}`;
                 return (
-                  <li key={b.label} className={b === band ? 'current-band' : undefined}>
+                  <li key={b.label} className={i === currentBand ? 'current-band' : undefined}>
                     <strong className={`tone-text-${b.tone}`}>{b.label}</strong>
                     <p>{range}</p>
                   </li>
