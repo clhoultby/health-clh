@@ -1,26 +1,31 @@
 import { useState } from 'react';
-import { dayCount, GradeChip, Masthead, SiteFooter, streakLabel } from '../components';
-import { PICKS } from '../data/picks';
-import { adherence, bestStreak, currentStreak, isDone, recentDays, weekCount, type Log } from '../lib/streak';
+import { dayCount, GradeChip, Masthead, SiteFooter } from '../components';
+import { adherence, atRisk, bestStreak, isDone, recentDays, weekCount, type Log } from '../lib/streak';
 import { Link } from '../router';
+import { ReminderCard } from './Reminder';
+import { activePicks, type Settings } from '../lib/settings';
 
 const WINDOW = 30;
 
 export function ProgressView({
   log,
+  settings,
   today,
   onClear,
 }: {
   log: Log;
+  settings: Settings;
   today: string;
   onClear: () => void;
 }) {
   const [confirming, setConfirming] = useState(false);
+  const picks = activePicks(settings);
 
   // Oldest first, so the grid reads left to right like a calendar.
   const days = recentDays(today, WINDOW).reverse();
-  const overall =
-    PICKS.reduce((sum, p) => sum + adherence(log, p.id, today, WINDOW), 0) / PICKS.length;
+  const overall = picks.length
+    ? picks.reduce((sum, p) => sum + adherence(log, p.id, today, WINDOW), 0) / picks.length
+    : 0;
 
   return (
     <main className="page">
@@ -30,13 +35,13 @@ export function ProgressView({
         <span className="section-title">Overall adherence</span>
         <span className="stat big">{Math.round(overall * 100)}%</span>
         <span className="small muted">
-          Across all {PICKS.length} picks over {WINDOW} days. Nobody hits 100%, and chasing it is
-          how people quit.
+          Across your {picks.length} {picks.length === 1 ? 'pick' : 'picks'} over {WINDOW} days.
+          Nobody hits 100%. What matters is never missing twice in a row.
         </span>
       </div>
 
       <div className="stack">
-        {PICKS.map((pick) => (
+        {picks.map((pick) => (
           <section key={pick.id} className="card stack tight">
             <div className="row between">
               <Link to={`/picks/${pick.id}`} style={{ textDecoration: 'none' }}>
@@ -53,18 +58,24 @@ export function ProgressView({
             </div>
 
             <div className="row between small muted">
-              <span>
-                {pick.target.per === 'week'
-                  ? `${weekCount(log, pick.id, today)} of ${pick.target.times} this week`
-                  : streakLabel(currentStreak(log, pick.id, today))}
+              <span className={atRisk(log, pick.id, today, settings.addedAt[pick.id]) ? 'at-risk' : undefined}>
+                {atRisk(log, pick.id, today, settings.addedAt[pick.id])
+                  ? 'Missed yesterday'
+                  : pick.target.per === 'week'
+                    ? `${weekCount(log, pick.id, today)} of ${pick.target.times} this week`
+                    : 'On track'}
               </span>
               <span>
-                {Math.round(adherence(log, pick.id, today, WINDOW) * 100)}% · best{' '}
+                {Math.round(adherence(log, pick.id, today, WINDOW) * 100)}% · longest run{' '}
                 {dayCount(bestStreak(log, pick.id))}
               </span>
             </div>
           </section>
         ))}
+      </div>
+
+      <div style={{ marginTop: 26 }}>
+        <ReminderCard />
       </div>
 
       <div className="stack tight" style={{ marginTop: 26 }}>

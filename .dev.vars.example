@@ -1,0 +1,4 @@
+# Local-only secrets. Copy to .dev.vars and fill in.
+# Generate with: node scripts/vapid-key.mjs
+# Use a different key locally and live -- see the README.
+VAPID_PRIVATE_KEY=

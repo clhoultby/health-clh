@@ -1,12 +1,7 @@
 import { GRADES, type Grade, type Pick } from './data/picks';
 import { Link } from './router';
 
-/** "3-day streak" / "1 day" -- never "1 days" or "0-day streak". */
-export function streakLabel(days: number): string {
-  if (days === 0) return 'No streak yet';
-  return `${days}-day streak`;
-}
-
+/** "1 day", "4 days" -- never "1 days". */
 export function dayCount(days: number): string {
   return `${days} day${days === 1 ? '' : 's'}`;
 }
@@ -54,15 +49,17 @@ export function HabitRow({
   pick,
   done,
   meta,
+  risk = false,
   onToggle,
 }: {
   pick: Pick;
   done: boolean;
   meta: string;
+  risk?: boolean;
   onToggle: () => void;
 }) {
   return (
-    <div className={`card habit${done ? ' done' : ''}`}>
+    <div className={`card habit${done ? ' done' : ''}${risk ? ' at-risk-row' : ''}`}>
       <button
         className="tick"
         aria-pressed={done}
@@ -77,7 +74,7 @@ export function HabitRow({
           <span className="name" style={{ display: 'block' }}>
             {pick.habit}
           </span>
-          <span className="meta">{meta}</span>
+          <span className={`meta${risk ? ' at-risk' : ''}`}>{meta}</span>
         </span>
         <span className="chev" aria-hidden="true">
           ›

@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
   adherence,
+  atRisk,
+  attainment,
   bestStreak,
-  currentStreak,
+  daysSince,
   isoDate,
+  missedInARow,
   recentDays,
+  settledAttainment,
   shiftDays,
   weekCount,
   type Log,
@@ -45,32 +49,123 @@ describe('recentDays', () => {
   });
 });
 
-describe('currentStreak', () => {
+describe('missedInARow', () => {
   const today = '2026-12-28';
 
-  it('counts a run that includes today', () => {
-    const log = logOf('oats', ['2026-12-26', '2026-12-27', '2026-12-28']);
-    expect(currentStreak(log, 'oats', today)).toBe(3);
+  it('does not count today, because today is not over', () => {
+    const log = logOf('oats', ['2026-12-27']);
+    expect(missedInARow(log, 'oats', today)).toBe(0);
   });
 
-  it('keeps the streak alive before today is ticked', () => {
-    const log = logOf('oats', ['2026-12-26', '2026-12-27']);
-    expect(currentStreak(log, 'oats', today)).toBe(2);
+  it('counts back from yesterday', () => {
+    const log = logOf('oats', ['2026-12-24']);
+    // 25th, 26th and 27th were missed.
+    expect(missedInARow(log, 'oats', today)).toBe(3);
   });
 
-  it('breaks once yesterday is missed too', () => {
-    const log = logOf('oats', ['2026-12-25', '2026-12-26']);
-    expect(currentStreak(log, 'oats', today)).toBe(0);
+  it('gives up rather than looping forever on an empty log', () => {
+    expect(missedInARow({}, 'oats', today)).toBe(365);
+  });
+});
+
+describe('atRisk', () => {
+  const today = '2026-12-28';
+
+  it('flags the day after a miss', () => {
+    expect(atRisk(logOf('oats', ['2026-12-26']), 'oats', today)).toBe(true);
   });
 
-  it('ignores other picks on the same day', () => {
-    const log: Log = { '2026-12-28': ['creatine'], '2026-12-27': ['oats'] };
-    expect(currentStreak(log, 'oats', today)).toBe(1);
-    expect(currentStreak(log, 'creatine', today)).toBe(1);
+  it('is clear when yesterday was done', () => {
+    expect(atRisk(logOf('oats', ['2026-12-27']), 'oats', today)).toBe(false);
+  });
+
+  it('is clear once today is ticked, whatever yesterday did', () => {
+    expect(atRisk(logOf('oats', ['2026-12-28']), 'oats', today)).toBe(false);
+  });
+
+  it('does not warn on the day you took the pick up', () => {
+    // Nothing logged, started today: there was no yesterday to miss.
+    expect(atRisk({}, 'oats', today, today)).toBe(false);
+  });
+
+  it('does not count days before the pick was taken up', () => {
+    // Added two days ago, done yesterday. The months before are not misses.
+    const log = logOf('oats', ['2026-12-27']);
+    expect(missedInARow(log, 'oats', today, '2026-12-26')).toBe(0);
+    expect(atRisk(log, 'oats', today, '2026-12-26')).toBe(false);
+  });
+
+  it('still warns for a miss since the pick was taken up', () => {
+    expect(atRisk({}, 'oats', today, '2026-12-20')).toBe(true);
+  });
+});
+
+describe('attainment', () => {
+  const today = '2026-12-28';
+  const daily = { per: 'day' } as const;
+  const thrice = { per: 'week', times: 3 } as const;
+
+  it('measures a daily pick against every day', () => {
+    const log = logOf('oats', recentDays(today, 7).slice(0, 5));
+    expect(attainment(log, 'oats', daily, today, 14)).toBeCloseTo(5 / 14);
+  });
+
+  it('measures a weekly pick against its target, not against seven', () => {
+    // Six sessions in a fortnight is exactly three a week.
+    const log = logOf('squat', [
+      '2026-12-28', '2026-12-26', '2026-12-24',
+      '2026-12-21', '2026-12-19', '2026-12-17',
+    ]);
+    expect(attainment(log, 'squat', thrice, today, 14)).toBe(1);
+  });
+
+  it('caps at 1 when you overshoot', () => {
+    const log = logOf('squat', recentDays(today, 14));
+    expect(attainment(log, 'squat', thrice, today, 14)).toBe(1);
   });
 
   it('is zero for an empty log', () => {
-    expect(currentStreak({}, 'oats', today)).toBe(0);
+    expect(attainment({}, 'squat', thrice, today, 14)).toBe(0);
+  });
+});
+
+describe('settledAttainment', () => {
+  const today = '2026-12-28';
+  const daily = { per: 'day' } as const;
+
+  it('judges day one against one day, not against a fortnight', () => {
+    const { share, days } = settledAttainment({}, 'oats', daily, today, today, 14);
+    expect(days).toBe(1);
+    expect(share).toBe(0);
+
+    const done = settledAttainment(logOf('oats', [today]), 'oats', daily, today, today, 14);
+    expect(done.share).toBe(1);
+  });
+
+  it('widens to the full window once the time has passed', () => {
+    const log = logOf('oats', recentDays(today, 20));
+    const { days } = settledAttainment(log, 'oats', daily, today, '2026-11-01', 14);
+    expect(days).toBe(14);
+  });
+
+  it('uses elapsed days in between', () => {
+    const { days } = settledAttainment({}, 'oats', daily, today, '2026-12-24', 14);
+    expect(days).toBe(5);
+  });
+});
+
+describe('daysSince', () => {
+  it('counts whole days forward', () => {
+    expect(daysSince('2026-12-14', '2026-12-28')).toBe(14);
+  });
+
+  it('is zero on the same day and negative going back', () => {
+    expect(daysSince('2026-12-28', '2026-12-28')).toBe(0);
+    expect(daysSince('2026-12-28', '2026-12-27')).toBe(-1);
+  });
+
+  it('is unaffected by a daylight saving change in between', () => {
+    expect(daysSince('2026-10-24', '2026-10-26')).toBe(2);
   });
 });
 

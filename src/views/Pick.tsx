@@ -1,19 +1,33 @@
-import { BackLink, GradeChip, SiteFooter, streakLabel } from '../components';
+import { BackLink, GradeChip, SiteFooter } from '../components';
+import { canUnlock, UNLOCK_WINDOW, type Settings } from '../lib/settings';
 import { GRADES, type Pick } from '../data/picks';
-import { currentStreak, isDone, weekCount, type Log } from '../lib/streak';
+import { atRisk, settledAttainment, isDone, weekCount, type Log } from '../lib/streak';
+
+/** "Just started" until there is enough history for a percentage to mean much. */
+function attained(log: Log, pick: Pick, today: string, since: string): string {
+  const { share, days } = settledAttainment(log, pick.id, pick.target, today, since, UNLOCK_WINDOW);
+  return days < 3 ? 'Just started' : `${Math.round(share * 100)}% over ${days} days`;
+}
 
 export function PickView({
   pick,
   log,
+  settings,
   today,
   onToggle,
+  onActivate,
 }: {
   pick: Pick;
   log: Log;
+  settings: Settings;
   today: string;
   onToggle: () => void;
+  onActivate: () => void;
 }) {
   const ticked = isDone(log, pick.id, today);
+  const active = pick.id in settings.addedAt;
+  const since = settings.addedAt[pick.id];
+  const unlocked = canUnlock(settings, log, today);
 
   return (
     <main className="page">
@@ -78,16 +92,33 @@ export function PickView({
         </section>
 
         <section className="card stack tight">
-          <div className="row between">
-            <span className="small muted">
-              {pick.target.per === 'week'
-                ? `${weekCount(log, pick.id, today)} of ${pick.target.times} this week`
-                : streakLabel(currentStreak(log, pick.id, today))}
-            </span>
-          </div>
-          <button className={`btn wide${ticked ? '' : ' primary'}`} onClick={onToggle}>
-            {ticked ? 'Done today ✓ — tap to undo' : 'Tick off for today'}
-          </button>
+          {active ? (
+            <>
+              <span className={`small${atRisk(log, pick.id, today, since) ? ' at-risk' : ' muted'}`}>
+                {atRisk(log, pick.id, today, since)
+                  ? 'Missed yesterday. The rule is never miss twice.'
+                  : pick.target.per === 'week'
+                    ? `${weekCount(log, pick.id, today)} of ${pick.target.times} this week`
+                    : attained(log, pick, today, since)}
+              </span>
+              <button className={`btn wide${ticked ? '' : ' primary'}`} onClick={onToggle}>
+                {ticked ? 'Done today ✓ — tap to undo' : 'Tick off for today'}
+              </button>
+            </>
+          ) : (
+            <>
+              <span className="small muted">
+                {unlocked
+                  ? "You've earned a new pick. This one is available."
+                  : 'Not one of yours yet. Hold the picks you have and this unlocks in time.'}
+              </span>
+              {unlocked && (
+                <button className="btn wide primary" onClick={onActivate}>
+                  Add to my picks
+                </button>
+              )}
+            </>
+          )}
         </section>
       </div>
 

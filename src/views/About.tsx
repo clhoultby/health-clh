@@ -1,5 +1,6 @@
 import { GradeChip, Masthead } from '../components';
 import { GRADES, PICKS, REVIEWED, type Grade } from '../data/picks';
+import { STARTING_PICKS, UNLOCK_THRESHOLD, UNLOCK_WINDOW } from '../lib/settings';
 
 const RULES: [string, string][] = [
   [
@@ -24,6 +25,25 @@ const RULES: [string, string][] = [
   ],
 ];
 
+const HABITS: [string, string][] = [
+  [
+    'Three at a time',
+    `All ${PICKS.length} at once is the most reliable way to be doing none of them by February. You start with ${STARTING_PICKS}. A fourth unlocks after ${UNLOCK_WINDOW} days at ${Math.round(UNLOCK_THRESHOLD * 100)}%, and taking it restarts the clock — so unlocks cannot be banked by disappearing for a month.`,
+  ],
+  [
+    'Never miss twice',
+    'There is no streak counter here. A single missed day does not undo anything, but a streak says it does, and the day it resets to zero is the day people stop opening the app. What is tracked instead is the thing that actually predicts failure: missing two in a row.',
+  ],
+  [
+    'Ranked, not levelled',
+    'The picks are not equal, and which ones carry the weight depends on what you are trying to do. Pick a goal and the list reorders by leverage. The ranking is a judgement, not a measurement — but presenting twelve cards of identical size would be a worse one.',
+  ],
+  [
+    'Weigh daily, read weekly',
+    'A single morning\'s weight is mostly water. The Body tab plots every reading as a dot and the seven-day average as a line, so you can see how much noise the line is removing.',
+  ],
+];
+
 export function AboutView() {
   return (
     <main className="page">
@@ -42,6 +62,20 @@ export function AboutView() {
           <h2 className="section-title">The rules</h2>
           <div className="stack">
             {RULES.map(([title, body]) => (
+              <div key={title}>
+                <h3>{title}</h3>
+                <p className="prose muted" style={{ marginTop: 4 }}>
+                  {body}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="stack tight">
+          <h2 className="section-title">How the tracking works</h2>
+          <div className="stack">
+            {HABITS.map(([title, body]) => (
               <div key={title}>
                 <h3>{title}</h3>
                 <p className="prose muted" style={{ marginTop: 4 }}>
@@ -75,9 +109,15 @@ export function AboutView() {
         <section className="stack tight">
           <h2 className="section-title">Where your ticks live</h2>
           <p className="prose muted">
-            In this browser, and nowhere else. There is no account, no server and nothing to sign in
-            to — which also means clearing your browser data, or switching to another device, loses
-            the history. That trade was deliberate: no account is a lower barrier than a good one.
+            Your picks, ticks and measurements stay in this browser. There is no account and nothing
+            to sign in to — which also means clearing your browser data, or switching to another
+            device, loses the history. That trade was deliberate: no account is a lower barrier than
+            a good one.
+          </p>
+          <p className="prose muted">
+            The one exception is the daily reminder. Turning it on sends the server three things:
+            the push address your browser issues, the hour you chose and your timezone. No readings,
+            no ticks, nothing that says who you are. Turning it off deletes the row.
           </p>
         </section>
 

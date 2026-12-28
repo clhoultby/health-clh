@@ -1,8 +1,25 @@
 import { GradeChip, Masthead, SiteFooter } from '../components';
-import { PICKS } from '../data/picks';
+import { GOALS, HIGH_LEVERAGE, PICKS, picksForGoal, type Goal } from '../data/picks';
 import { Link } from '../router';
+import { canUnlock, UNLOCK_WINDOW, type Settings } from '../lib/settings';
+import type { Log } from '../lib/streak';
 
-export function PicksView() {
+export function PicksView({
+  log,
+  settings,
+  today,
+  onActivate,
+  onGoal,
+}: {
+  log: Log;
+  settings: Settings;
+  today: string;
+  onActivate: (id: string) => void;
+  onGoal: (goal: Goal) => void;
+}) {
+  const unlocked = canUnlock(settings, log, today);
+  const ordered = picksForGoal(settings.goal);
+
   return (
     <main className="page">
       <Masthead
@@ -10,18 +27,67 @@ export function PicksView() {
         sub="One per category. Each card names the study it rests on, and what would change it."
       />
 
-      <div className="stack">
-        {PICKS.map((pick) => (
-          <Link key={pick.id} to={`/picks/${pick.id}`} className="card pick-link">
-            <div className="row between">
-              <span className="eyebrow">{pick.category}</span>
-              <GradeChip grade={pick.grade} />
-            </div>
-            <h2>{pick.name}</h2>
-            <p className="claim">{pick.claim}</p>
-          </Link>
-        ))}
+      <div className="stack tight" style={{ marginBottom: 18 }}>
+        <span className="section-title">Ranked for</span>
+        <div className="segmented wide">
+          {(Object.keys(GOALS) as Goal[]).map((goal) => (
+            <button
+              key={goal}
+              className={settings.goal === goal ? 'selected' : ''}
+              onClick={() => onGoal(goal)}
+            >
+              {GOALS[goal].label}
+            </button>
+          ))}
+        </div>
+        {settings.goal && <p className="small muted">{GOALS[settings.goal].blurb}</p>}
       </div>
+
+      {unlocked && (
+        <div className="unlock ready" style={{ marginBottom: 18 }}>
+          <p className="small">
+            A pick is unlocked. Add one — then it's four, and the clock starts again.
+          </p>
+        </div>
+      )}
+
+      <div className="stack">
+        {ordered.map((pick, i) => {
+          const active = pick.id in settings.addedAt;
+          const high = settings.goal !== null && i < HIGH_LEVERAGE;
+          return (
+            <div key={pick.id} className="card pick-link">
+              <Link to={`/picks/${pick.id}`} style={{ textDecoration: 'none', display: 'block' }}>
+                <div className="row between">
+                  <span className="eyebrow">{pick.category}</span>
+                  <span className="row" style={{ gap: 6 }}>
+                    {active && <span className="chip active-chip">Active</span>}
+                    {high && !active && <span className="chip high-chip">High leverage</span>}
+                    <GradeChip grade={pick.grade} />
+                  </span>
+                </div>
+                <h2>{pick.name}</h2>
+                <p className="claim">{pick.claim}</p>
+              </Link>
+
+              {!active && unlocked && (
+                <button
+                  className="btn wide"
+                  style={{ marginTop: 12 }}
+                  onClick={() => onActivate(pick.id)}
+                >
+                  Add to my picks
+                </button>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      <p className="small muted" style={{ marginTop: 20, lineHeight: 1.6 }}>
+        Everything here stays readable whether or not it's one of yours. Picks unlock one at a time,
+        after {UNLOCK_WINDOW} days of holding the ones you already have.
+      </p>
 
       <SiteFooter />
     </main>

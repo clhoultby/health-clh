@@ -238,6 +238,43 @@ export const PICKS: Pick[] = [
       'Observational, and in people referred for a treadmill test in the first place. Reverse causation — sick people test badly — is partly handled but never eliminated. The direction is not in doubt; the effect size probably is inflated.',
   },
   {
+    id: 'steps',
+    category: 'Movement',
+    name: 'Walking, and getting off the chair',
+    habit: 'Steps',
+    dose: '8,000–10,000 steps a day, and two minutes off the chair every half hour',
+    doseShort: '8,000 steps',
+    target: { per: 'day' },
+    grade: 'moderate',
+    claim: 'Mortality falls with every extra thousand steps, down to around 8,000–10,000 a day under 60.',
+    why: [
+      'Paluch\'s 2022 meta-analysis in Lancet Public Health pooled 15 international cohorts. Risk of death fell progressively with more daily steps, levelling off at 6,000–8,000 steps for people aged 60 and over and at 8,000–10,000 for people under 60. There is no threshold you have to cross to start benefiting — the curve falls from wherever you are now.',
+      'The second half of the pick is about the sitting itself, and that half is randomised. In a crossover trial of office workers, interrupting a five-hour sitting block with two minutes of light walking every 20 minutes cut the glucose response by 55.5% against sitting unbroken. A meta-analysis of activity breaks finds the same for glucose and insulin.',
+      'If you work sitting down, this is the largest untouched lever on the site. It needs no equipment, no gym and no plan. The whole difficulty is standing up the first time.',
+    ],
+    evidence: [
+      {
+        label: 'Paluch et al., Lancet Public Health 2022 — daily steps and all-cause mortality: 15 cohorts',
+        url: 'https://www.thelancet.com/pdfs/journals/lanpub/PIIS2468-2667(21)00302-9.pdf',
+      },
+      {
+        label: 'Breaking up seated office work with standing or light walking: randomised crossover trial',
+        url: 'https://pubmed.ncbi.nlm.nih.gov/28422556/',
+      },
+      {
+        label: 'Interrupting prolonged sitting with activity breaks: systematic review and meta-analysis',
+        url: 'https://link.springer.com/article/10.1007/s40279-019-01183-w',
+      },
+    ],
+    runnersUp: [
+      { name: 'A standing desk', note: 'Fixes the sitting, not the steps. Light walking beat standing in the trial above.' },
+      { name: 'Walking calls', note: 'The cheapest way to find an hour a day if your work is mostly talking.' },
+      { name: 'Cycling or walking the commute', note: 'Converts time you were already spending.' },
+    ],
+    changeMyMind:
+      'The step count is observational, and people who walk more are people well enough to walk — reverse causation is doing some of the work. The sitting-break half is properly randomised but measures glucose and insulin, not whether anyone lived longer.',
+  },
+  {
     id: 'sleep',
     category: 'Sleep',
     name: 'A fixed sleep and wake time',
@@ -393,3 +430,55 @@ export const PICKS: Pick[] = [
 ];
 
 export const BY_ID = new Map(PICKS.map((p) => [p.id, p]));
+
+// ---------------------------------------------------------------------------
+// Goals
+//
+// The picks are not equal. Which ones carry the weight depends on what you are
+// actually trying to do, and saying so is more honest than presenting twelve
+// cards of identical size. Each order below is a full ranking of every pick by
+// leverage for that goal; the first few are where the effort should go.
+
+export type Goal = 'fatloss' | 'stress' | 'longevity';
+
+/** How many of a goal's ranking count as the high-leverage end. */
+export const HIGH_LEVERAGE = 4;
+
+export const GOALS: Record<Goal, { label: string; phrase: string; blurb: string; order: string[] }> = {
+  fatloss: {
+    phrase: 'losing weight',
+    label: 'Lose weight',
+    blurb:
+      'Sleep and protein first, because they decide whether a deficit is survivable. Steps, because sitting all day is the hole in the bucket.',
+    order: [
+      'sleep', 'protein', 'steps', 'squat', 'zone2', 'oats',
+      'crucifers', 'cyclic-sighing', 'creatine', 'olive-oil', 'blueberries', 'full-rom',
+    ],
+  },
+  stress: {
+    phrase: 'stress',
+    label: 'Be less stressed',
+    blurb:
+      'The breathing drill is five minutes and aimed straight at it. Everything after that works by making you more robust rather than calmer on the day.',
+    order: [
+      'cyclic-sighing', 'sleep', 'zone2', 'steps', 'squat', 'full-rom',
+      'protein', 'creatine', 'oats', 'crucifers', 'blueberries', 'olive-oil',
+    ],
+  },
+  longevity: {
+    phrase: 'living longer',
+    label: 'Live longer',
+    blurb:
+      'Fitness and strength carry the largest associations with staying alive in the data, by some distance. Diet matters, but it is not where the effect sizes are.',
+    order: [
+      'zone2', 'squat', 'steps', 'sleep', 'crucifers', 'olive-oil',
+      'oats', 'protein', 'blueberries', 'creatine', 'cyclic-sighing', 'full-rom',
+    ],
+  },
+};
+
+/** Picks ordered by leverage for a goal. Falls back to site order. */
+export function picksForGoal(goal: Goal | null): Pick[] {
+  if (!goal) return PICKS;
+  return GOALS[goal].order.flatMap((id) => BY_ID.get(id) ?? []);
+}

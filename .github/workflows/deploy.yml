@@ -20,7 +20,7 @@ jobs:
 
       - run: npm ci
       - run: npm test
-      - run: npm run typecheck
+      - run: npx tsc -p tsconfig.app.json && npx tsc -p tsconfig.worker.json
       - run: npm run build
 
       - uses: cloudflare/wrangler-action@v3

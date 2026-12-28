@@ -6,7 +6,7 @@
     "build": "vite build",
     "deploy": "vite build && wrangler deploy",
     "preview": "vite build && wrangler dev",
-    "typecheck": "tsc -p tsconfig.app.json",
+    "typecheck": "wrangler types && tsc -p tsconfig.app.json && tsc -p tsconfig.worker.json",
     "test": "vitest run"
   },
   "repository": {
