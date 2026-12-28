@@ -53,7 +53,7 @@ export function MarkerView({
 
   return (
     <main className="page">
-      <BackLink to="/">Where you are</BackLink>
+      <BackLink to="/markers">Where you are</BackLink>
 
       <header className="masthead" style={{ marginTop: 14 }}>
         <span className="eyebrow">{marker.name}</span>

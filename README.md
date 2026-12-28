@@ -81,7 +81,7 @@ Bump `REVIEWED` whenever a pick changes — the Method page shows that date, so 
 |---|---|
 | `src/data/` | `picks.ts` (the twelve picks, their evidence and per-goal rankings) and `markers.ts` (the six markers, their reference bands and which picks move them). All the content. |
 | `src/lib/` | `streak.ts` (adherence maths), `readings.ts` (measurements, smoothing, units), `assess.ts` (the cross-marker read), `settings.ts` (which picks are active, the unlock rule), `storage.ts` (the tick log), `push.ts` (client side of the reminder). The first three are pure enough to test and are tested. |
-| `src/views/` | Onboarding (goal, then three picks), Markers (the front page), Marker, Today, Picks, Pick, Progress, About. |
+| `src/views/` | Onboarding (goal, then three picks), Today (the front page), Markers, Marker, Picks, Pick, Progress. |
 | `src/reading.tsx` | Number entry, band scale and trend chart, shared by the marker list and the marker page. |
 | `src/router.tsx` | Path routing in about forty lines. |
 | `worker/` | The reminder only: three routes and an hourly cron. `push.ts` is the VAPID signing and the due-row decision; `subscribers.ts` is the Durable Object that holds the list. |

@@ -7,7 +7,6 @@ import { useLog } from './lib/storage';
 import { useSettings } from './lib/settings';
 import { useReadings } from './lib/readings';
 import { Link, usePath } from './router';
-import { AboutView } from './views/About';
 import { OnboardingView } from './views/Onboarding';
 import { MarkersView } from './views/Markers';
 import { MarkerView } from './views/Marker';
@@ -17,12 +16,14 @@ import { ProgressView } from './views/Progress';
 import { TodayView } from './views/Today';
 
 const TABS: [string, string][] = [
-  ['/', 'Measure'],
-  ['/today', 'Today'],
-  ['/picks', 'Picks'],
+  ['/', 'Today'],
+  ['/markers', 'Measure'],
   ['/progress', 'Progress'],
-  ['/about', 'Method'],
+  ['/picks', 'Picks'],
 ];
+
+/** `/today` was the checklist before it moved to the root. Keep it working. */
+const TODAY_PATHS = ['/', '/today'];
 
 export function App() {
   const path = usePath();
@@ -54,8 +55,11 @@ export function App() {
 
   // Until three picks are chosen there is nothing to show but the choosing.
   // The reference side of the site stays reachable, so you can read first.
-  const reading = path === '/about' || path.startsWith('/picks') || path.startsWith('/markers');
-  const needsOnboarding = !settings.onboarded && (path === '/today' || path === '/progress');
+  // The reference side stays readable before onboarding; the personal side
+  // has nothing to show until three picks are chosen.
+  const reading = path.startsWith('/picks') || path.startsWith('/markers');
+  const needsOnboarding =
+    !settings.onboarded && (TODAY_PATHS.includes(path) || path === '/progress');
   if (needsOnboarding && !reading)
     return <OnboardingView rankFor={rankFor} fromRead={fromRead} onStart={start} />;
 
@@ -96,7 +100,7 @@ export function App() {
         ) : (
           <NotFound />
         )
-      ) : path === '/' ? (
+      ) : path === '/markers' ? (
         <MarkersView
           readings={readings}
           today={today}
@@ -114,9 +118,7 @@ export function App() {
         />
       ) : path === '/progress' ? (
         <ProgressView log={log} settings={settings} today={today} onClear={clearAll} />
-      ) : path === '/about' ? (
-        <AboutView />
-      ) : path === '/today' ? (
+      ) : TODAY_PATHS.includes(path) ? (
         <TodayView log={log} settings={settings} today={today} onToggle={toggle} />
       ) : (
         <NotFound />
@@ -133,7 +135,7 @@ function NotFound() {
       <h1>Nothing here</h1>
       <p className="prose muted">That page does not exist.</p>
       <Link to="/" className="btn" style={{ textDecoration: 'none', textAlign: 'center' }}>
-        Back to your numbers
+        Back to today
       </Link>
     </main>
   );
@@ -143,7 +145,7 @@ function TabBar({ path }: { path: string }) {
   return (
     <nav className="tabbar">
       {TABS.map(([to, label]) => {
-        const active = to === '/' ? path === '/' : path.startsWith(to);
+        const active = to === '/' ? TODAY_PATHS.includes(path) : path.startsWith(to);
         return (
           <Link key={to} to={to} className={active ? 'active' : ''}>
             {label}

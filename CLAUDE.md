@@ -6,14 +6,20 @@ oversights are decisions, and a few are scars.
 
 ## The shape of it
 
-Six **markers** you measure at home are the front page. Thirteen **picks** are
-what you do about them. Every marker lists the picks that move it; every pick
-lists the markers it should show up in.
+Four tabs: **Today** (the daily checklist, and the root), **Measure** (six
+markers you take at home), **Progress**, **Picks**. Every marker lists the
+picks that move it; every pick lists the markers it should show up in.
 
-This inversion is the whole design. The site began as twelve recommendations
-and no feedback — an open-loop prescription engine calling itself an
-optimisation tracker. If you find yourself making the picks primary again, you
+Today is the root because it is the daily destination. Measure is where the
+read lives — what is out of range, worst first, with the lever for each — and
+it is the page that makes the picks mean anything. The site began as twelve
+recommendations and no feedback, an open-loop prescription engine calling
+itself an optimisation tracker. If the picks become the front page again, you
 are undoing the point.
+
+There is no Method page: it was deleted as a tab. The editorial method it
+described lives in this file and in README.md, and the not-medical-advice line
+is in `SiteFooter` on every page. The grade key sits at the foot of Picks.
 
 ## Rules that must not be quietly dropped
 
@@ -42,8 +48,13 @@ wobble; auto-swapping would churn habits faster than they form.
 above range says "see a GP" in the band label, in the read, and in the swap
 prompt. Keep it there.
 
-**Bump `REVIEWED` / `MARKERS_REVIEWED`** whenever a pick or marker changes, so a
-stale site admits its age.
+**Bump `REVIEWED` / `MARKERS_REVIEWED`** whenever a pick or marker changes.
+Nothing renders them now that Method is gone, but they still date the content
+for whoever reads the files.
+
+**Put the useful thing first.** Twice the top of a page filled with whatever
+was built most recently — picks above markers, then settings above the read.
+Configuration and anything answered once belongs at the bottom.
 
 ## Traps that have already bitten
 

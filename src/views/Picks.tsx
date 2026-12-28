@@ -1,5 +1,5 @@
 import { GradeChip, Masthead, SiteFooter } from '../components';
-import { BY_ID, GOALS, HIGH_LEVERAGE, PICKS, picksForGoal, type Goal } from '../data/picks';
+import { BY_ID, GOALS, GRADES, HIGH_LEVERAGE, PICKS, picksForGoal, type Goal } from '../data/picks';
 import { Link } from '../router';
 import { canUnlock, UNLOCK_WINDOW, type Settings } from '../lib/settings';
 import type { Log } from '../lib/streak';
@@ -109,6 +109,13 @@ export function PicksView({
       <p className="small muted" style={{ marginTop: 20, lineHeight: 1.6 }}>
         Everything here stays readable whether or not it's one of yours. Picks unlock one at a time,
         after {UNLOCK_WINDOW} days of holding the ones you already have.
+      </p>
+
+      <p className="small muted" style={{ marginTop: 12, lineHeight: 1.6 }}>
+        The grade describes the evidence, not the size of the effect.{' '}
+        <strong>{GRADES.strong.label}</strong> is {GRADES.strong.blurb.toLowerCase()}{' '}
+        <strong>{GRADES.moderate.label}</strong> is {GRADES.moderate.blurb.toLowerCase()}{' '}
+        <strong>{GRADES.emerging.label}</strong> is {GRADES.emerging.blurb.toLowerCase()}
       </p>
 
       <SiteFooter />
