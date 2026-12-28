@@ -288,11 +288,16 @@ export const PICKS: Pick[] = [
       'Windred\'s 2024 analysis in Sleep built a Sleep Regularity Index from more than 10 million hours of accelerometer data across 60,977 UK Biobank participants. Against the least regular fifth, the top four quintiles had 20–48% lower all-cause mortality, 16–39% lower cancer mortality and 22–57% lower cardiometabolic mortality.',
       'Critically, regularity beat duration head to head: nested models with and without sleep duration showed regularity was the stronger predictor.',
       'Everybody optimises hours slept. The data says consistency of timing is the stronger lever, and it is the one you control directly — pick a wake time and defend it.',
+      'Duration still does one thing worth knowing about. Tasali randomised 80 adults with overweight who habitually slept under 6.5 hours; coaching them to sleep about an hour longer cut their measured energy intake by 270 kcal a day, with nobody asked to eat less. That is why sleep sits among the levers for waist as well as for its own marker.',
     ],
     evidence: [
       {
         label: 'Windred et al., Sleep 2024 — sleep regularity is a stronger predictor of mortality than sleep duration',
         url: 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10782501/',
+      },
+      {
+        label: 'Tasali et al., JAMA Intern Med 2022 — sleep extension cut energy intake by 270 kcal/day, randomised, n = 80',
+        url: 'https://jamanetwork.com/journals/jamainternalmedicine/fullarticle/2788694',
       },
     ],
     runnersUp: [
@@ -331,6 +336,40 @@ export const PICKS: Pick[] = [
     ],
     changeMyMind:
       'The intervention was a diet, not a bottle. Pouring extra virgin olive oil over an otherwise poor diet is not what was tested, and should not be expected to do what was tested.',
+  },
+  {
+    id: 'upf',
+    category: 'Processing',
+    name: 'Cutting ultra-processed food',
+    habit: 'No UPF snacks',
+    dose: 'Meals built from whole ingredients. The concrete target: no ultra-processed snacks or drinks in a day.',
+    doseShort: 'No UPF snacks',
+    target: { per: 'day' },
+    grade: 'moderate',
+    claim: 'In the only inpatient trial, people ate 508 kcal a day more on an ultra-processed diet — matched for sugar, fat, fibre and macros.',
+    why: [
+      'This is the only subtractive pick on the site, and that is the point. Everything else here asks you to add something; waist circumference is driven by what you take in, and no amount of blueberries subtracts.',
+      'Hall’s 2019 trial is the one that matters. Twenty adults lived on a metabolic ward for four weeks, two of them on an ultra-processed diet and two on an unprocessed one, matched for presented calories, sugar, fat, fibre and macronutrients, both eaten freely. On the ultra-processed diet people ate 508 kcal a day more and gained 0.9 kg; on the unprocessed one they lost 0.9 kg. Nobody was told to eat less.',
+      'The cohorts agree on where that lands. In UK Biobank, the highest quartile of ultra-processed intake had a 30% higher risk of developing abdominal obesity specifically.',
+      'For anyone who works at a desk the practical target is narrow: the snacks and the drinks. That is where ultra-processed calories accumulate without ever feeling like a meal.',
+    ],
+    evidence: [
+      {
+        label: 'Hall et al., Cell Metabolism 2019 — ultra-processed diets cause excess intake: inpatient randomised trial',
+        url: 'https://www.cell.com/cell-metabolism/fulltext/S1550-4131(19)30260-8',
+      },
+      {
+        label: 'UK Biobank — ultra-processed food consumption and risk of obesity, prospective cohort',
+        url: 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8137628/',
+      },
+    ],
+    runnersUp: [
+      { name: 'Keep it out of the house', note: 'The best-evidenced behavioural lever is friction, not willpower. You cannot graze on what you did not buy.' },
+      { name: 'Liquid calories', note: 'A subset of the same problem, and the easiest single thing to cut.' },
+      { name: 'Time-restricted eating', note: 'Considered and left out. The TREAT trial found it matched calorie restriction and little more — an eating window is a way to eat less, not a separate mechanism.' },
+    ],
+    changeMyMind:
+      'Hall is twenty people for a fortnight on a metabolic ward, which is as controlled as nutrition gets and as small. "Ultra-processed" is a contested classification — NOVA sweeps up wholemeal bread alongside confectionery — and the cohorts cannot separate the processing from everything else about a diet that contains a lot of it. What survives all that is the mechanism: these foods are easier to eat quickly and in quantity.',
   },
   {
     id: 'oats',
@@ -451,7 +490,7 @@ export const GOALS: Record<Goal, { label: string; phrase: string; blurb: string;
     blurb:
       'Sleep and protein first, because they decide whether a deficit is survivable. Steps, because sitting all day is the hole in the bucket.',
     order: [
-      'sleep', 'protein', 'steps', 'squat', 'zone2', 'oats',
+      'sleep', 'protein', 'upf', 'steps', 'squat', 'zone2', 'oats',
       'crucifers', 'cyclic-sighing', 'creatine', 'olive-oil', 'blueberries', 'full-rom',
     ],
   },
@@ -462,7 +501,7 @@ export const GOALS: Record<Goal, { label: string; phrase: string; blurb: string;
       'The breathing drill is five minutes and aimed straight at it. Everything after that works by making you more robust rather than calmer on the day.',
     order: [
       'cyclic-sighing', 'sleep', 'zone2', 'steps', 'squat', 'full-rom',
-      'protein', 'creatine', 'oats', 'crucifers', 'blueberries', 'olive-oil',
+      'protein', 'upf', 'creatine', 'oats', 'crucifers', 'blueberries', 'olive-oil',
     ],
   },
   longevity: {
@@ -471,7 +510,7 @@ export const GOALS: Record<Goal, { label: string; phrase: string; blurb: string;
     blurb:
       'Fitness and strength carry the largest associations with staying alive in the data, by some distance. Diet matters, but it is not where the effect sizes are.',
     order: [
-      'zone2', 'squat', 'steps', 'sleep', 'crucifers', 'olive-oil',
+      'zone2', 'squat', 'steps', 'sleep', 'upf', 'crucifers', 'olive-oil',
       'oats', 'protein', 'blueberries', 'creatine', 'cyclic-sighing', 'full-rom',
     ],
   },

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { assess, hasVerdict, rankByRead, settled, spareSlots, uncoveredLever } from './assess';
 import { MARKERS } from '../data/markers';
+import { GOALS } from '../data/picks';
 import type { Readings } from './readings';
 
 const TODAY = '2026-12-28';
@@ -106,10 +107,9 @@ describe('settled', () => {
 });
 
 describe('rankByRead', () => {
-  const GOAL = [
-    'sleep', 'protein', 'steps', 'squat', 'zone2', 'oats',
-    'crucifers', 'cyclic-sighing', 'creatine', 'olive-oil', 'blueberries', 'full-rom',
-  ];
+  // Taken from the real data rather than hardcoded, so adding a pick cannot
+  // silently drift this fixture out of step with the app.
+  const GOAL = GOALS.fatloss.order;
 
   it('falls back to the goal order when nothing is out of range', () => {
     expect(rankByRead(assess(all(HEALTHY), TODAY, HEIGHT), GOAL)).toEqual(GOAL);

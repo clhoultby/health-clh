@@ -2,7 +2,7 @@
 
 A health optimisation site at **[health.clh365.net](https://health.clh365.net)**.
 
-It opens with **six numbers you can measure yourself** — blood pressure, waist, resting heart rate, VO₂max, squat strength, weight — and treats the twelve evidence-based picks as *what you do about them*. Every marker lists the picks that move it; every pick lists the markers it should show up in.
+It opens with **six numbers you can measure yourself** — blood pressure, waist, resting heart rate, VO₂max, squat strength, weight — and treats the thirteen evidence-based picks as *what you do about them*. Every marker lists the picks that move it; every pick lists the markers it should show up in.
 
 That inversion is deliberate. Optimisation needs a measurable objective, levers, and feedback. A checklist is levers only — you can tick boxes for six months and never learn whether any of it worked.
 

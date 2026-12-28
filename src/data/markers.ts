@@ -84,7 +84,7 @@ export const MARKERS: Marker[] = [
         url: 'https://www.thelancet.com/commissions-do/dementia-prevention-intervention-and-care',
       },
     ],
-    levers: ['crucifers', 'zone2', 'steps', 'sleep', 'cyclic-sighing', 'olive-oil'],
+    levers: ['crucifers', 'zone2', 'steps', 'upf', 'sleep', 'cyclic-sighing', 'olive-oil'],
     caveat:
       'One reading means nothing — blood pressure swings with stress, caffeine, a full bladder and the measurement itself. A week of mornings means something. This is not a diagnosis: if readings sit above 135 systolic, that is a conversation with a GP, not a cue to buy more beetroot. Anything at or above 180 systolic needs same-day medical advice.',
   },
@@ -129,7 +129,7 @@ export const MARKERS: Marker[] = [
         url: 'https://onlinelibrary.wiley.com/doi/abs/10.1111/j.1467-789X.2011.00952.x',
       },
     ],
-    levers: ['steps', 'protein', 'zone2', 'squat'],
+    levers: ['upf', 'steps', 'protein', 'sleep', 'zone2', 'squat'],
     caveat:
       'Without a height this falls back to absolute thresholds for men of white European background — the right set for you, and about 4 cm lower for men of South Asian, Chinese, Japanese or African Caribbean background. The ratio is the better measure, so enter a height. Either way, measure the same way every time: technique moves this number more than a fortnight of effort does.',
   },
@@ -260,7 +260,7 @@ export const MARKERS: Marker[] = [
         url: 'https://www.nice.org.uk/guidance/ng246',
       },
     ],
-    levers: ['steps', 'protein', 'zone2'],
+    levers: ['upf', 'steps', 'protein', 'zone2', 'sleep'],
     caveat:
       'A single morning is mostly water, salt and what you ate yesterday — swings of a kilo mean nothing. Read the line, never the dot. And weight falling is not automatically good: losing it without protein and resistance training costs muscle you will want later.',
   },
