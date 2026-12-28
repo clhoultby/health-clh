@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { formatBytes, ownUsage, usePersistence } from '../lib/persistence';
 
 // Everything lives in this browser, which makes "clear your browsing data"
 // a data-loss event and makes it impossible for anything outside the browser
@@ -25,6 +26,7 @@ function snapshot(): string {
 export function DataCard() {
   const [state, setState] = useState<'idle' | 'copied' | 'importing' | 'bad'>('idle');
   const [draft, setDraft] = useState('');
+  const storage = usePersistence();
 
   function copy() {
     navigator.clipboard.writeText(snapshot()).then(
@@ -106,6 +108,54 @@ export function DataCard() {
       )}
 
       {state === 'bad' && <p className="small at-risk">That doesn't look like an export file.</p>}
+
+      <Durability storage={storage} />
     </section>
+  );
+}
+
+/**
+ * Persistence only stops the *automatic* kind of deletion. Clearing your own
+ * browsing data still wipes everything, and saying otherwise would be the
+ * sort of reassurance that costs someone their history.
+ */
+function Durability({ storage }: { storage: ReturnType<typeof usePersistence> }) {
+  if (!storage.supported) return null;
+  const used = ownUsage(KEYS);
+
+  return (
+    <div className="stack tight" style={{ borderTop: '1px solid var(--border)', paddingTop: 12 }}>
+      <div className="row between">
+        <span className="small muted">
+          {storage.persisted ? 'Storage is protected from eviction' : 'Storage can be evicted'}
+        </span>
+        {storage.persisted && <span className="chip tone-good">Persistent</span>}
+      </div>
+
+      <span className="small muted">
+        Your readings, picks and ticks come to {formatBytes(used)}
+        {storage.quota ? `, against roughly ${formatBytes(storage.quota)} this browser allows` : ''}.
+      </span>
+
+      {!storage.persisted && (
+        <>
+          <button className="btn" onClick={() => storage.request()}>
+            Ask the browser to keep it
+          </button>
+          {storage.granted === false && (
+            <p className="small muted">
+              The browser said no for now — they decide this themselves, mostly on how installed a
+              site is. Adding this to your Home Screen usually changes the answer, and on iPhone it
+              also exempts the site from Safari deleting storage after seven idle days.
+            </p>
+          )}
+        </>
+      )}
+
+      <p className="small muted">
+        Either way this only prevents automatic eviction. Clearing your browsing data yourself
+        still erases everything, which is what the export above is for.
+      </p>
+    </div>
   );
 }

@@ -63,6 +63,19 @@ assumption was wrong and the code was right, and twice a bug lived in the gap
 between "the data is correct" and "the screen shows it correctly". Compute
 expected numbers independently (node is fine) and look at a screenshot.
 
+## Storage
+
+Everything personal lives in `localStorage` under three keys, and nothing is
+ever pruned — `record()` only adds or removes one day's value, so the store
+holds full history. A decade of four daily markers is about 217 KB, roughly 4%
+of the budget, so capacity will not be the constraint and IndexedDB would buy
+nothing.
+
+The real risk is eviction, which hits every storage type equally. Progress →
+Your data offers export, restore, and `navigator.storage.persist()`. Measure
+the site's own footprint rather than using `estimate()`: Chrome reports 0 for
+an origin using only localStorage.
+
 ## Who it's for
 
 Male, born 1988, 181 cm, white English. Software developer — sedentary, screen

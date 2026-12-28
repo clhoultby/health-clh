@@ -87,6 +87,20 @@ Bump `REVIEWED` whenever a pick changes — the Method page shows that date, so 
 | `worker/` | The reminder only: three routes and an hourly cron. `push.ts` is the VAPID signing and the due-row decision; `subscribers.ts` is the Durable Object that holds the list. |
 | `public/` | Icon, manifest, service worker and `_headers` (CSP and friends). |
 
+## Your data
+
+Everything personal stays in `localStorage`, and nothing is pruned — the store
+keeps full history, so one export contains the lot. A decade of four daily
+markers is about 217 KB against a ~5 MB budget; IndexedDB would add machinery
+without adding durability, since eviction hits every storage type alike.
+
+**Progress → Your data** exports, restores, and asks the browser for
+persistent storage. Persistence only prevents *automatic* eviction; clearing
+browsing data still wipes everything, which is what export is for. On iPhone,
+adding the site to the Home Screen matters most — Safari deletes
+script-writable storage after seven idle days, and installed web apps are
+exempt.
+
 ## Local development
 
 ```sh
