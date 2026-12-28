@@ -33,6 +33,10 @@ export type Marker = {
    * I made up.
    */
   bands?: Band[];
+  /** Better bands, once height is known. Overrides `bands` when it is. */
+  withHeight?: (heightCm: number) => Band[];
+  /** Roughly how often this is worth re-measuring, in days. */
+  cadence: number;
   claim: string;
   why: string[];
   evidence: { label: string; url: string }[];
@@ -54,6 +58,7 @@ export const MARKERS: Marker[] = [
     how: 'Seated, back supported, feet flat, arm at heart height. Morning, before coffee. Rest five minutes first, take two readings a minute apart and record the second. Record the systolic — the top, larger number.',
     kit: 'The upper-arm cuff you already have. If it is a wrist one, those read less reliably.',
     decimals: 0,
+    cadence: 7,
     // NICE NG136 home-monitoring thresholds. These are LOWER than the clinic
     // numbers most people quote: home 135/85 confirms what clinic 140/90
     // suggests, because clinic readings run high.
@@ -93,27 +98,40 @@ export const MARKERS: Marker[] = [
     how: 'Bare skin, midway between the bottom rib and the top of the hip bone, after breathing out normally. Not pulled tight, and not where your trousers sit.',
     kit: 'A tape measure.',
     decimals: 1,
-    // NHS / NICE thresholds for men. See the caveat: these shift by ethnicity.
+    cadence: 28,
+    // Absolute NHS / NICE thresholds for men, used only until a height is
+    // entered. See the caveat: these shift by ethnicity.
     bands: [
       { upTo: 93.9, label: 'Low risk', tone: 'good' },
       { upTo: 101.9, label: 'Increased risk', tone: 'watch' },
       { upTo: null, label: 'High risk', tone: 'alert' },
     ],
+    // NICE NG246's preferred measure: waist under half your height.
+    withHeight: (cm) => [
+      { upTo: cm * 0.5 - 0.05, label: 'Healthy', tone: 'good' },
+      { upTo: cm * 0.6 - 0.05, label: 'Increased central adiposity', tone: 'watch' },
+      { upTo: null, label: 'High central adiposity', tone: 'alert' },
+    ],
     claim: 'Central fat predicts cardiometabolic risk better than weight does, and it moves first.',
     why: [
       'Waist measures the fat that matters — the abdominal kind — in a way weight and BMI cannot. Two people at the same weight can sit in different risk categories entirely.',
+      'Once a height is entered, this card switches to waist-to-height ratio, which is what NICE actually prefers: measure waist in anyone under BMI 35 so the ratio can be calculated. Ashwell’s meta-analysis of around 300,000 adults found it significantly better than waist circumference alone for diabetes, hypertension and cardiovascular disease, and about 9% better than BMI.',
+      'The rule is memorable enough to need no app: keep your waist to less than half your height.',
       'It also responds earlier and more legibly than the scale. Body composition can shift usefully for weeks while weight sits still.',
-      'NICE recommends using it alongside BMI precisely because BMI alone cannot see fat distribution.',
     ],
     evidence: [
       {
-        label: 'NICE / NHS — waist circumference thresholds and health risk',
-        url: 'https://www.nice.org.uk/guidance/ng246',
+        label: 'NICE NG246 — identifying and assessing central adiposity (waist-to-height ratio)',
+        url: 'https://www.nice.org.uk/guidance/ng246/chapter/Identifying-and-assessing-overweight-obesity-and-central-adiposity',
+      },
+      {
+        label: 'Ashwell et al., Obesity Reviews 2012 — waist-to-height ratio beats waist and BMI, ~300,000 adults',
+        url: 'https://onlinelibrary.wiley.com/doi/abs/10.1111/j.1467-789X.2011.00952.x',
       },
     ],
     levers: ['steps', 'protein', 'zone2', 'squat'],
     caveat:
-      'These are the thresholds for men of white European background, which is the right set for you. They sit about 4 cm lower for men of South Asian, Chinese, Japanese or African Caribbean background. Measure the same way every time — technique moves this number more than a fortnight of effort does.',
+      'Without a height this falls back to absolute thresholds for men of white European background — the right set for you, and about 4 cm lower for men of South Asian, Chinese, Japanese or African Caribbean background. The ratio is the better measure, so enter a height. Either way, measure the same way every time: technique moves this number more than a fortnight of effort does.',
   },
   {
     id: 'rhr',
@@ -124,6 +142,7 @@ export const MARKERS: Marker[] = [
     how: 'First thing, still in bed, before sitting up. A watch or ring records it nightly; otherwise count beats for 30 seconds and double it.',
     kit: 'Free. A phone, a watch, or two fingers and a clock.',
     decimals: 0,
+    cadence: 7,
     bands: [
       { upTo: 59, label: 'Low', tone: 'good' },
       { upTo: 69, label: 'Typical', tone: 'good' },
@@ -158,6 +177,7 @@ export const MARKERS: Marker[] = [
     how: 'Easiest from a watch that estimates it. Otherwise the Cooper test: run as far as you can in 12 minutes on a flat course, then VO₂max ≈ (distance in metres − 504.9) ÷ 44.73.',
     kit: 'Free, if you have a watch or a running track and 12 unpleasant minutes.',
     decimals: 1,
+    cadence: 90,
     // Cooper Institute / ACSM norms, men aged 30-39. See the caveat.
     bands: [
       { upTo: 33.9, label: 'Poor', tone: 'alert' },
@@ -196,6 +216,7 @@ export const MARKERS: Marker[] = [
     how: 'The heaviest you squatted for a set of five, to depth, with all five reps made. Record it after a session you actually completed — not a session you nearly completed.',
     kit: 'A barbell. barbell.clh365.net already logs this, so it is a copy-across rather than a new measurement.',
     decimals: 1,
+    cadence: 28,
     claim: 'Strength training is associated with 10–17% lower risk of death, cardiovascular disease, cancer and diabetes — at 30–60 minutes a week.',
     why: [
       'This replaces grip strength, which was a proxy for whole-body strength measured in a way that had nothing to do with your training. A squat number moves when the squat pick is working and stalls when it is not, which is the entire point of measuring anything here.',
@@ -226,6 +247,7 @@ export const MARKERS: Marker[] = [
     how: 'Same scales, same time, first thing, after the loo, before breakfast. Daily — the noise is the point, and the average handles it.',
     kit: 'Scales you already own.',
     decimals: 1,
+    cadence: 1,
     claim: 'On its own it means little. As a seven-day average next to your waist, it means something.',
     why: [
       'Weight has no bands here on purpose. Without height it is uninterpretable, with height it is BMI, and BMI cannot see the difference between muscle and abdominal fat — which is the difference that matters.',
@@ -246,10 +268,17 @@ export const MARKERS: Marker[] = [
 
 export const MARKER_BY_ID = new Map(MARKERS.map((m) => [m.id, m]));
 
+/** The bands in force: the height-aware ones when a height is known. */
+export function bandsOf(marker: Marker, heightCm: number | null): Band[] | undefined {
+  if (heightCm && marker.withHeight) return marker.withHeight(heightCm);
+  return marker.bands;
+}
+
 /** The band a value falls in, or null for markers that have none. */
-export function bandFor(marker: Marker, value: number): Band | null {
-  if (!marker.bands) return null;
-  return marker.bands.find((b) => b.upTo === null || value <= b.upTo) ?? null;
+export function bandFor(marker: Marker, value: number, heightCm: number | null = null): Band | null {
+  const bands = bandsOf(marker, heightCm);
+  if (!bands) return null;
+  return bands.find((b) => b.upTo === null || value <= b.upTo) ?? null;
 }
 
 /** Markers this pick is listed as a lever for. */

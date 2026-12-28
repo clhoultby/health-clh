@@ -1,5 +1,5 @@
 import { BackLink, GradeChip, SiteFooter } from '../components';
-import { bandFor, type Marker } from '../data/markers';
+import { bandFor, bandsOf, type Marker } from '../data/markers';
 import { BY_ID } from '../data/picks';
 import { BandScale, Delta, ReadingInput, relativeLabel, TrendChart } from '../reading';
 import { Link } from '../router';
@@ -40,7 +40,9 @@ export function MarkerView({
 }) {
   const last = latest(readings, marker.id);
   const days = staleness(readings, marker.id, today);
-  const band = last ? bandFor(marker, last.value) : null;
+  const heightCm = settings.heightCm;
+  const band = last ? bandFor(marker, last.value, heightCm) : null;
+  const bands = bandsOf(marker, heightCm);
   const points = series(readings, marker.id, today, CHART_DAYS);
   const unit = unitLabel(marker, units);
   const shown = (value: number) => toDisplay(value, marker, units).toFixed(marker.decimals);
@@ -71,7 +73,7 @@ export function MarkerView({
 
       <div className="stack loose">
         <section className="card stack tight">
-          <BandScale marker={marker} value={last?.value ?? null} />
+          <BandScale marker={marker} value={last?.value ?? null} heightCm={heightCm} />
           <ReadingInput
             marker={marker}
             readings={readings}
@@ -111,12 +113,12 @@ export function MarkerView({
           <p className="prose muted small">{marker.kit}</p>
         </section>
 
-        {marker.bands && (
+        {bands && (
           <section className="stack tight">
             <h2 className="section-title">What the number means</h2>
             <ul className="runners">
-              {marker.bands.map((b, i) => {
-                const lower = i === 0 ? null : (marker.bands![i - 1].upTo as number);
+              {bands.map((b, i) => {
+                const lower = i === 0 ? null : (bands[i - 1].upTo as number);
                 // Step by the marker's own precision: +0.1 on a whole-number
                 // marker rounds straight back down and prints 119-134.
                 const step = 10 ** -marker.decimals;

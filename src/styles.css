@@ -255,3 +255,23 @@ select:disabled { opacity: 0.5; }
 .improving { color: var(--accent); }
 
 .row.baseline { align-items: baseline; }
+
+/* ---- the read ---------------------------------------------------------- */
+
+.assessment { border-color: color-mix(in srgb, var(--accent) 22%, var(--border)); }
+
+.flags { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 2px; }
+.flag-row {
+  display: flex; align-items: flex-start; gap: 10px; text-decoration: none;
+  padding: 10px 0; border-top: 1px solid var(--border);
+}
+.flags li:first-child .flag-row { border-top: 0; }
+.flag-row .dot { flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; }
+.flag-row .dot.alert { background: var(--bad); }
+.flag-row .dot.watch { background: var(--amber); }
+.flag-row .dot.ok { background: var(--muted); }
+.flag-row .dot.good { background: var(--accent); }
+.flag-name { display: block; font-weight: 600; font-size: 0.95rem; }
+.flag-detail { display: block; color: var(--muted); font-size: 0.82rem; margin-top: 1px; }
+.flag-lever { display: block; color: var(--accent); font-size: 0.8rem; margin-top: 3px; }
+.flag-row .chev { margin-left: auto; align-self: center; }

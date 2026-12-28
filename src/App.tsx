@@ -25,7 +25,7 @@ const TABS: [string, string][] = [
 export function App() {
   const path = usePath();
   const { log, toggle, clear } = useLog();
-  const { settings, start, setGoal, setUnits, activate, reset } = useSettings();
+  const { settings, start, setGoal, setUnits, setHeight, activate, reset } = useSettings();
   const { readings, record, clearReadings } = useReadings();
 
   // Read the date once per render rather than per card, so a checklist
@@ -90,8 +90,10 @@ export function App() {
           readings={readings}
           today={today}
           units={settings.units}
+          heightCm={settings.heightCm}
           onRecord={record}
           onUnits={setUnits}
+          onHeight={setHeight}
           onClear={clearReadings}
         />
       ) : path === '/progress' ? (

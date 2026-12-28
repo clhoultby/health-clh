@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Masthead, SiteFooter } from '../components';
-import { bandFor, MARKERS, type Marker } from '../data/markers';
+import { bandFor, bandsOf, MARKERS, type Marker } from '../data/markers';
 import { BandScale, Delta, ReadingInput, relativeLabel, TrendChart } from '../reading';
 import { Link } from '../router';
+import { Assessment } from './Assessment';
+import { HeightField } from './HeightField';
 import {
   changeOver,
   daysTracked,
@@ -26,15 +28,19 @@ export function MarkersView({
   readings,
   today,
   units,
+  heightCm,
   onRecord,
   onUnits,
+  onHeight,
   onClear,
 }: {
   readings: Readings;
   today: string;
   units: Units;
+  heightCm: number | null;
   onRecord: (date: string, markerId: string, value: number | null) => void;
   onUnits: (units: Units) => void;
+  onHeight: (cm: number | null) => void;
   onClear: () => void;
 }) {
   const [confirming, setConfirming] = useState(false);
@@ -58,12 +64,19 @@ export function MarkersView({
         </div>
       )}
 
-      <div className="segmented wide" style={{ marginBottom: 18 }}>
-        {(['metric', 'imperial'] as Units[]).map((u) => (
-          <button key={u} className={units === u ? 'selected' : ''} onClick={() => onUnits(u)}>
-            {u === 'metric' ? 'kg / cm' : 'lb / in'}
-          </button>
-        ))}
+      <div className="stack tight" style={{ marginBottom: 18 }}>
+        <div className="segmented wide">
+          {(['metric', 'imperial'] as Units[]).map((u) => (
+            <button key={u} className={units === u ? 'selected' : ''} onClick={() => onUnits(u)}>
+              {u === 'metric' ? 'kg / cm' : 'lb / in'}
+            </button>
+          ))}
+        </div>
+        <HeightField heightCm={heightCm} units={units} onHeight={onHeight} />
+      </div>
+
+      <div style={{ marginBottom: 18 }}>
+        <Assessment readings={readings} today={today} heightCm={heightCm} />
       </div>
 
       <div className="stack">
@@ -74,6 +87,7 @@ export function MarkersView({
             readings={readings}
             today={today}
             units={units}
+            heightCm={heightCm}
             onRecord={onRecord}
           />
         ))}
@@ -120,17 +134,19 @@ function MarkerCard({
   readings,
   today,
   units,
+  heightCm,
   onRecord,
 }: {
   marker: Marker;
   readings: Readings;
   today: string;
   units: Units;
+  heightCm: number | null;
   onRecord: (date: string, markerId: string, value: number | null) => void;
 }) {
   const last = latest(readings, marker.id);
   const days = staleness(readings, marker.id, today);
-  const band = last ? bandFor(marker, last.value) : null;
+  const band = last ? bandFor(marker, last.value, heightCm) : null;
   const points = series(readings, marker.id, today, CHART_DAYS);
 
   const shown = (value: number) => toDisplay(value, marker, units).toFixed(marker.decimals);
@@ -156,7 +172,7 @@ function MarkerCard({
         </div>
       </Link>
 
-      <BandScale marker={marker} value={last?.value ?? null} />
+      <BandScale marker={marker} value={last?.value ?? null} heightCm={heightCm} />
 
       <ReadingInput
         marker={marker}

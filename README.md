@@ -12,6 +12,7 @@ The tracker has opinions:
 - **No streaks.** It tracks missing twice in a row, which is what predicts quitting, rather than a counter that punishes one bad day.
 - **The picks are ranked, not levelled.** Choose a goal — lose weight, be less stressed, live longer — and the list reorders by leverage.
 - **Measure often, read slowly.** Every marker plots raw readings as dots under a seven-day average. Read the line, never the dot.
+- **A read, not a score.** The front page ranks what is out of range, never measured, or stale — worst first, each with its biggest lever. No composite health score: adding a blood pressure to a VO₂max gives a number with no units and fake precision.
 - **No invented cutoffs.** Bands come from NICE (blood pressure, waist) and the Cooper Institute norms (VO₂max). Where no range is defensible, the marker has no bands and shows only direction — squat strength and weight are the examples.
 
 Static site on Cloudflare Workers, with everything personal kept in `localStorage`. The only server-side state is the push subscription behind the optional daily reminder.
@@ -52,7 +53,7 @@ Reference ranges are the part most easily got wrong, so they are sourced rather 
 | Marker | Bands from | Note |
 |---|---|---|
 | Blood pressure | NICE NG136 | **Home** thresholds (135/85), not the clinic ones (140/90). Clinic readings run high; using them on a home cuff lets real hypertension read as normal. |
-| Waist | NICE / NHS | Set for men of white European background. About 4 cm lower for South Asian, Chinese, Japanese and African Caribbean men. |
+| Waist | NICE NG246 + Ashwell 2012 | Switches to **waist-to-height ratio** once a height is set (<0.5 healthy, 0.5–0.59 increased, ≥0.6 high) — the measure NICE prefers, and better than waist or BMI across ~300,000 adults. Falls back to absolute thresholds for white European men without a height. |
 | VO₂max | Cooper Institute norms via ACSM | Men aged 30–39 only. The same number is Average at 35 and Excellent at 60. |
 | Resting heart rate | Cohort literature | ~80 bpm is the cut-off that repeatedly separates higher risk. |
 | Squat strength | *(none)* | Deliberately unbanded. Momma supports strength *training* lowering mortality; nothing attaches a specific barbell number to an outcome. Shown as a multiple of bodyweight, which is the number that travels. |
@@ -77,7 +78,7 @@ Bump `REVIEWED` whenever a pick changes — the Method page shows that date, so 
 | Path | What |
 |---|---|
 | `src/data/` | `picks.ts` (the twelve picks, their evidence and per-goal rankings) and `markers.ts` (the six markers, their reference bands and which picks move them). All the content. |
-| `src/lib/` | `streak.ts` (adherence maths), `readings.ts` (measurements, smoothing, units), `settings.ts` (which picks are active, the unlock rule), `storage.ts` (the tick log), `push.ts` (client side of the reminder). The first three are pure enough to test and are tested. |
+| `src/lib/` | `streak.ts` (adherence maths), `readings.ts` (measurements, smoothing, units), `assess.ts` (the cross-marker read), `settings.ts` (which picks are active, the unlock rule), `storage.ts` (the tick log), `push.ts` (client side of the reminder). The first three are pure enough to test and are tested. |
 | `src/views/` | Onboarding (goal, then three picks), Markers (the front page), Marker, Today, Picks, Pick, Progress, About. |
 | `src/reading.tsx` | Number entry, band scale and trend chart, shared by the marker list and the marker page. |
 | `src/router.tsx` | Path routing in about forty lines. |

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { bandFor, MARKER_BY_ID, type Marker } from './data/markers';
+import { bandFor, bandsOf, type Marker } from './data/markers';
 import {
   LIMITS,
   isPlausible,
@@ -103,13 +103,22 @@ export function relativeLabel(marker: Marker, readings: Readings, value: number)
 }
 
 /** The bands as a row of segments, with the current one marked. */
-export function BandScale({ marker, value }: { marker: Marker; value: number | null }) {
-  if (!marker.bands) return null;
-  const current = value === null ? null : bandFor(marker, value);
+export function BandScale({
+  marker,
+  value,
+  heightCm = null,
+}: {
+  marker: Marker;
+  value: number | null;
+  heightCm?: number | null;
+}) {
+  const bands = bandsOf(marker, heightCm);
+  if (!bands) return null;
+  const current = value === null ? null : bandFor(marker, value, heightCm);
 
   return (
     <div className="bands" role="img" aria-label={current ? `Band: ${current.label}` : 'No reading yet'}>
-      {marker.bands.map((band) => (
+      {bands.map((band) => (
         <span
           key={band.label}
           className={`band ${band.tone}${band === current ? ' current' : ''}`}

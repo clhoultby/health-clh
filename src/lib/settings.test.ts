@@ -6,7 +6,7 @@ const TODAY = '2026-12-28';
 
 function settings(added = '2026-12-01', over: Partial<Settings> = {}): Settings {
   const addedAt = Object.fromEntries(['sleep', 'protein', 'squat'].map((id) => [id, added]));
-  return { addedAt, goal: null, units: 'metric', onboarded: true, ...over };
+  return { addedAt, goal: null, units: 'metric', heightCm: null, onboarded: true, ...over };
 }
 
 /** Marks every given pick as done on each of the given dates. */

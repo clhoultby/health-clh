@@ -26,10 +26,12 @@ export type Settings = {
   /** What you're actually trying to do. Reorders the picks by leverage. */
   goal: Goal | null;
   units: 'metric' | 'imperial';
+  /** In cm. Unlocks waist-to-height ratio, which NICE prefers. */
+  heightCm: number | null;
   onboarded: boolean;
 };
 
-const BLANK: Settings = { addedAt: {}, goal: null, units: 'metric', onboarded: false };
+const BLANK: Settings = { addedAt: {}, goal: null, units: 'metric', heightCm: null, onboarded: false };
 
 export function readSettings(): Settings {
   try {
@@ -49,6 +51,10 @@ export function readSettings(): Settings {
       addedAt,
       goal,
       units: parsed.units === 'imperial' ? 'imperial' : 'metric',
+      heightCm:
+        typeof parsed.heightCm === 'number' && parsed.heightCm >= 100 && parsed.heightCm <= 250
+          ? parsed.heightCm
+          : null,
       onboarded: parsed.onboarded === true && Object.keys(addedAt).length > 0,
     };
   } catch {
@@ -135,6 +141,10 @@ export function useSettings() {
     setSettings((prev) => ({ ...prev, units }));
   }, []);
 
+  const setHeight = useCallback((heightCm: number | null) => {
+    setSettings((prev) => ({ ...prev, heightCm }));
+  }, []);
+
   const activate = useCallback((id: string) => {
     setSettings((prev) =>
       id in prev.addedAt ? prev : { ...prev, addedAt: { ...prev.addedAt, [id]: isoDate() } },
@@ -150,5 +160,5 @@ export function useSettings() {
 
   const reset = useCallback(() => setSettings(BLANK), []);
 
-  return { settings, start, setGoal, setUnits, activate, deactivate, reset };
+  return { settings, start, setGoal, setUnits, setHeight, activate, deactivate, reset };
 }

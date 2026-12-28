@@ -48,8 +48,12 @@ const HABITS: [string, string][] = [
     'A single morning\'s weight is mostly water; one blood pressure reading is mostly whatever happened before it. Every marker plots its raw readings as dots under a seven-day average, so you can see how much noise the line is removing — and read the line, never the dot.',
   ],
   [
+    'A read, not a score',
+    'The front page assesses across all six markers: what is out of range, what has never been measured, what has gone stale — worst first, each with the pick most likely to move it. It deliberately stops short of a composite health score. Adding a blood pressure to a VO₂max produces a number with no units and no evidence behind it, and the precision it implies is invented.',
+  ],
+  [
     'No invented cutoffs',
-    'Bands come from published reference ranges — NICE for blood pressure and waist, the Cooper Institute norms for VO₂max. Where I could not verify a range for someone your age and sex, the marker has no bands at all and shows only your own direction. Grip strength is the example: the evidence supports a gradient, not a line you cross.',
+    'Bands come from published reference ranges — NICE for blood pressure and waist, the Cooper Institute norms for VO₂max. Enter a height and waist switches to waist-to-height ratio, which NICE prefers and which beat both waist and BMI across ~300,000 adults. Where no range is defensible the marker has no bands at all and shows only direction: squat strength is the example, because the evidence supports strength training lowering mortality and nothing attaches a number to an outcome.',
   ],
 ];
 
