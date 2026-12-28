@@ -1,21 +1,23 @@
 import { BY_ID } from './data/picks';
+import { MARKER_BY_ID } from './data/markers';
 import { isoDate } from './lib/streak';
 import { useLog } from './lib/storage';
 import { useSettings } from './lib/settings';
-import { useBody } from './lib/body';
+import { useReadings } from './lib/readings';
 import { Link, usePath } from './router';
 import { AboutView } from './views/About';
 import { OnboardingView } from './views/Onboarding';
-import { BodyView } from './views/Body';
+import { MarkersView } from './views/Markers';
+import { MarkerView } from './views/Marker';
 import { PickView } from './views/Pick';
 import { PicksView } from './views/Picks';
 import { ProgressView } from './views/Progress';
 import { TodayView } from './views/Today';
 
 const TABS: [string, string][] = [
-  ['/', 'Today'],
+  ['/', 'Measure'],
+  ['/today', 'Today'],
   ['/picks', 'Picks'],
-  ['/body', 'Body'],
   ['/progress', 'Progress'],
   ['/about', 'Method'],
 ];
@@ -24,7 +26,7 @@ export function App() {
   const path = usePath();
   const { log, toggle, clear } = useLog();
   const { settings, start, setGoal, setUnits, activate, reset } = useSettings();
-  const { body, record, clearBody } = useBody();
+  const { readings, record, clearReadings } = useReadings();
 
   // Read the date once per render rather than per card, so a checklist
   // can't straddle midnight halfway down the page.
@@ -38,10 +40,14 @@ export function App() {
   const pickId = path.startsWith('/picks/') ? path.slice('/picks/'.length) : null;
   const pick = pickId ? BY_ID.get(pickId) : undefined;
 
+  const markerId = path.startsWith('/markers/') ? path.slice('/markers/'.length) : null;
+  const marker = markerId ? MARKER_BY_ID.get(markerId) : undefined;
+
   // Until three picks are chosen there is nothing to show but the choosing.
   // The reference side of the site stays reachable, so you can read first.
-  const reading = path === '/about' || path.startsWith('/picks');
-  if (!settings.onboarded && !reading) return <OnboardingView onStart={start} />;
+  const reading = path === '/about' || path.startsWith('/picks') || path.startsWith('/markers');
+  const needsOnboarding = !settings.onboarded && (path === '/today' || path === '/progress');
+  if (needsOnboarding && !reading) return <OnboardingView onStart={start} />;
 
   return (
     <>
@@ -66,20 +72,33 @@ export function App() {
           onActivate={activate}
           onGoal={setGoal}
         />
-      ) : path === '/body' ? (
-        <BodyView
-          body={body}
+      ) : markerId ? (
+        marker ? (
+          <MarkerView
+            marker={marker}
+            readings={readings}
+            settings={settings}
+            today={today}
+            units={settings.units}
+            onRecord={record}
+          />
+        ) : (
+          <NotFound />
+        )
+      ) : path === '/' ? (
+        <MarkersView
+          readings={readings}
           today={today}
           units={settings.units}
           onRecord={record}
           onUnits={setUnits}
-          onClear={clearBody}
+          onClear={clearReadings}
         />
       ) : path === '/progress' ? (
         <ProgressView log={log} settings={settings} today={today} onClear={clearAll} />
       ) : path === '/about' ? (
         <AboutView />
-      ) : path === '/' ? (
+      ) : path === '/today' ? (
         <TodayView log={log} settings={settings} today={today} onToggle={toggle} />
       ) : (
         <NotFound />
@@ -96,7 +115,7 @@ function NotFound() {
       <h1>Nothing here</h1>
       <p className="prose muted">That page does not exist.</p>
       <Link to="/" className="btn" style={{ textDecoration: 'none', textAlign: 'center' }}>
-        Back to today
+        Back to your numbers
       </Link>
     </main>
   );

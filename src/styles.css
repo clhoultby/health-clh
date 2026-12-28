@@ -8,6 +8,7 @@
   --accent: #45c486;
   --accent-ink: #07160e;
   --amber: #e0a732;
+  --bad: #e5534b;
   --radius: 14px;
   color-scheme: dark;
   font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -224,3 +225,33 @@ select {
   padding: 11px 12px; font: inherit; color: inherit;
 }
 select:disabled { opacity: 0.5; }
+
+/* ---- markers ----------------------------------------------------------- */
+
+.bands { display: flex; gap: 3px; }
+.band {
+  flex: 1; height: 6px; border-radius: 999px; opacity: 0.28;
+}
+.band.good { background: var(--accent); }
+.band.ok { background: var(--accent); }
+.band.watch { background: var(--amber); }
+.band.alert { background: var(--bad); }
+.band.current { opacity: 1; }
+
+.chip.tone-good { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+.chip.tone-ok { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: none; }
+.chip.tone-watch { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 45%, transparent); background: none; }
+.chip.tone-alert { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 50%, transparent); background: none; }
+
+.tone-text-good { color: var(--accent); }
+.tone-text-ok { color: var(--text); }
+.tone-text-watch { color: var(--amber); }
+.tone-text-alert { color: var(--bad); }
+
+.chip.link-chip { text-decoration: none; background: var(--surface-2); color: var(--text); }
+
+.runners li.current-band { border-left: 2px solid var(--accent); padding-left: 10px; margin-left: -12px; }
+
+.improving { color: var(--accent); }
+
+.row.baseline { align-items: baseline; }

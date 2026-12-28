@@ -1,6 +1,7 @@
 import { GradeChip, Masthead } from '../components';
 import { GRADES, PICKS, REVIEWED, type Grade } from '../data/picks';
 import { STARTING_PICKS, UNLOCK_THRESHOLD, UNLOCK_WINDOW } from '../lib/settings';
+import { MARKERS } from '../data/markers';
 
 const RULES: [string, string][] = [
   [
@@ -27,6 +28,10 @@ const RULES: [string, string][] = [
 
 const HABITS: [string, string][] = [
   [
+    'Numbers first, picks second',
+    `This site used to open with twelve recommendations. That was backwards. "Optimisation" needs a measurable objective, levers, and feedback telling you whether the levers moved it — and a checklist is levers only, with no way of ever knowing. So it now opens with ${MARKERS.length} numbers you can measure yourself, and the picks became what you do about them. Every pick lists the markers it should move; every marker lists the picks that move it. If a pick doesn't shift its marker in a few months, that is information too.`,
+  ],
+  [
     'Three at a time',
     `All ${PICKS.length} at once is the most reliable way to be doing none of them by February. You start with ${STARTING_PICKS}. A fourth unlocks after ${UNLOCK_WINDOW} days at ${Math.round(UNLOCK_THRESHOLD * 100)}%, and taking it restarts the clock — so unlocks cannot be banked by disappearing for a month.`,
   ],
@@ -39,8 +44,12 @@ const HABITS: [string, string][] = [
     'The picks are not equal, and which ones carry the weight depends on what you are trying to do. Pick a goal and the list reorders by leverage. The ranking is a judgement, not a measurement — but presenting twelve cards of identical size would be a worse one.',
   ],
   [
-    'Weigh daily, read weekly',
-    'A single morning\'s weight is mostly water. The Body tab plots every reading as a dot and the seven-day average as a line, so you can see how much noise the line is removing.',
+    'Measure often, read slowly',
+    'A single morning\'s weight is mostly water; one blood pressure reading is mostly whatever happened before it. Every marker plots its raw readings as dots under a seven-day average, so you can see how much noise the line is removing — and read the line, never the dot.',
+  ],
+  [
+    'No invented cutoffs',
+    'Bands come from published reference ranges — NICE for blood pressure and waist, the Cooper Institute norms for VO₂max. Where I could not verify a range for someone your age and sex, the marker has no bands at all and shows only your own direction. Grip strength is the example: the evidence supports a gradient, not a line you cross.',
   ],
 ];
 
@@ -52,9 +61,11 @@ export function AboutView() {
       <div className="stack loose">
         <section className="stack tight">
           <p className="prose">
-            There is a glut of health advice and almost no ranking of it. This site takes {PICKS.length}{' '}
-            categories and commits to a single answer in each, with the study behind it on the same
-            card — then gives you somewhere to tick them off.
+            There is a glut of health advice and almost no way to tell whether any of it is working
+            for you. So this site does two things: it keeps {MARKERS.length} numbers you can measure
+            at home, and it commits to a single evidence-based answer in each of {PICKS.length}{' '}
+            categories, with the study behind it on the card. The numbers tell you where you are.
+            The picks are what you do about it.
           </p>
         </section>
 
@@ -109,7 +120,7 @@ export function AboutView() {
         <section className="stack tight">
           <h2 className="section-title">Where your ticks live</h2>
           <p className="prose muted">
-            Your picks, ticks and measurements stay in this browser. There is no account and nothing
+            Your picks, ticks and readings stay in this browser. There is no account and nothing
             to sign in to — which also means clearing your browser data, or switching to another
             device, loses the history. That trade was deliberate: no account is a lower barrier than
             a good one.

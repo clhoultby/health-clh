@@ -1,13 +1,18 @@
 # health-clh: Top One
 
-A health optimisation site at **[health.clh365.net](https://health.clh365.net)**. It commits to a single evidence-based pick in each of twelve categories — fruit, vegetable, protein, strength, supplement, cardio, movement, sleep, fat, fibre, mobility, stress — with the study behind each one on the card, and a tracker built around actually sticking to them.
+A health optimisation site at **[health.clh365.net](https://health.clh365.net)**.
+
+It opens with **six numbers you can measure yourself** — blood pressure, waist, resting heart rate, VO₂max, grip strength, weight — and treats the twelve evidence-based picks as *what you do about them*. Every marker lists the picks that move it; every pick lists the markers it should show up in.
+
+That inversion is deliberate. Optimisation needs a measurable objective, levers, and feedback. A checklist is levers only — you can tick boxes for six months and never learn whether any of it worked.
 
 The tracker has opinions:
 
 - **You start with three picks, not twelve.** A fourth unlocks after 14 days at 80%, and taking it restarts the clock.
 - **No streaks.** It tracks missing twice in a row, which is what predicts quitting, rather than a counter that punishes one bad day.
 - **The picks are ranked, not levelled.** Choose a goal — lose weight, be less stressed, live longer — and the list reorders by leverage.
-- **Weigh daily, read weekly.** Weight and waist are plotted as raw dots under a seven-day average.
+- **Measure often, read slowly.** Every marker plots raw readings as dots under a seven-day average. Read the line, never the dot.
+- **No invented cutoffs.** Bands come from NICE (blood pressure, waist) and the Cooper Institute norms (VO₂max). Where a range could not be verified for the intended reader, the marker has no bands and shows only direction — grip strength is the example.
 
 Static site on Cloudflare Workers, with everything personal kept in `localStorage`. The only server-side state is the push subscription behind the optional daily reminder.
 
@@ -38,6 +43,25 @@ Static site on Cloudflare Workers, with everything personal kept in `localStorag
 
 ## The content
 
+### Markers
+
+[src/data/markers.ts](src/data/markers.ts) holds the six markers: how to measure each one, what kit it needs, its reference bands, the evidence, which picks move it, and what the number does *not* tell you.
+
+Reference ranges are the part most easily got wrong, so they are sourced rather than remembered:
+
+| Marker | Bands from | Note |
+|---|---|---|
+| Blood pressure | NICE NG136 | **Home** thresholds (135/85), not the clinic ones (140/90). Clinic readings run high; using them on a home cuff lets real hypertension read as normal. |
+| Waist | NICE / NHS | Men of white European background. Roughly 4 cm lower for South Asian, Chinese, Japanese and African Caribbean men. |
+| VO₂max | Cooper Institute norms via ACSM | Men aged 30–39 only. The same number is Average at 35 and Excellent at 60. |
+| Resting heart rate | Cohort literature | ~80 bpm is the cut-off that repeatedly separates higher risk. |
+| Grip strength | *(none)* | Deliberately unbanded. PURE supports a gradient — 5 kg matters — not a line. |
+| Weight | *(none)* | Uninterpretable without height, and BMI cannot see fat distribution. Trend only. |
+
+Those caveats are not footnotes: each is on its marker card, because bands for the wrong age or sex are worse than no bands.
+
+### Picks
+
 Every pick lives in [src/data/picks.ts](src/data/picks.ts) — one object per category, carrying the dose, the evidence grade, the "why it wins" copy, the citations, the runners-up and the "what would change this pick" note. Nothing else in the app knows anything about health; adding or changing a pick means editing that one file.
 
 Three rules hold the file together:
@@ -52,9 +76,10 @@ Bump `REVIEWED` whenever a pick changes — the Method page shows that date, so 
 
 | Path | What |
 |---|---|
-| `src/data/` | The picks, their evidence, and the per-goal leverage rankings. All the content. |
-| `src/lib/` | `streak.ts` (adherence maths), `body.ts` (weight/waist and smoothing), `settings.ts` (which picks are active, the unlock rule), `storage.ts` (the tick log), `push.ts` (client side of the reminder). The first three are pure enough to test and are tested. |
-| `src/views/` | Onboarding (goal, then three picks), Today, Picks, Pick, Body, Progress, About. |
+| `src/data/` | `picks.ts` (the twelve picks, their evidence and per-goal rankings) and `markers.ts` (the six markers, their reference bands and which picks move them). All the content. |
+| `src/lib/` | `streak.ts` (adherence maths), `readings.ts` (measurements, smoothing, units), `settings.ts` (which picks are active, the unlock rule), `storage.ts` (the tick log), `push.ts` (client side of the reminder). The first three are pure enough to test and are tested. |
+| `src/views/` | Onboarding (goal, then three picks), Markers (the front page), Marker, Today, Picks, Pick, Progress, About. |
+| `src/reading.tsx` | Number entry, band scale and trend chart, shared by the marker list and the marker page. |
 | `src/router.tsx` | Path routing in about forty lines. |
 | `worker/` | The reminder only: three routes and an hourly cron. `push.ts` is the VAPID signing and the due-row decision; `subscribers.ts` is the Durable Object that holds the list. |
 | `public/` | Icon, manifest, service worker and `_headers` (CSP and friends). |

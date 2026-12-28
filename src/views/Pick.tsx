@@ -1,7 +1,32 @@
 import { BackLink, GradeChip, SiteFooter } from '../components';
 import { canUnlock, UNLOCK_WINDOW, type Settings } from '../lib/settings';
 import { GRADES, type Pick } from '../data/picks';
+import { markersMovedBy } from '../data/markers';
+import { Link } from '../router';
 import { atRisk, settledAttainment, isDone, weekCount, type Log } from '../lib/streak';
+
+/** The numbers this pick is wired to, so the card closes its own loop. */
+function MovesMarkers({ pickId }: { pickId: string }) {
+  const markers = markersMovedBy(pickId);
+  if (markers.length === 0) return null;
+
+  return (
+    <section className="stack tight">
+      <h2 className="section-title">What it should move</h2>
+      <p className="prose muted small">
+        If this is working, these are where it shows up — and if they don't move in a few months,
+        that is information too.
+      </p>
+      <div className="row wrap" style={{ gap: 8 }}>
+        {markers.map((marker) => (
+          <Link key={marker.id} to={`/markers/${marker.id}`} className="chip link-chip">
+            {marker.name} ›
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
 
 /** "Just started" until there is enough history for a percentage to mean much. */
 function attained(log: Log, pick: Pick, today: string, since: string): string {
@@ -60,6 +85,8 @@ export function PickView({
             ))}
           </div>
         </section>
+
+        <MovesMarkers pickId={pick.id} />
 
         <section className="stack tight">
           <h2 className="section-title">The evidence</h2>
