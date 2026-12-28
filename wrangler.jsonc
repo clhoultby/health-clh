@@ -1,0 +1,20 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "health-clh",
+	"compatibility_date": "2026-07-01",
+	"routes": [
+		{
+			"pattern": "health.clh365.net",
+			"custom_domain": true
+		}
+	],
+	// Assets only -- no `main`, because there is no server side. Unknown paths
+	// fall back to index.html so /picks/<id> is reachable on a cold load.
+	"assets": {
+		"directory": "./dist",
+		"not_found_handling": "single-page-application"
+	},
+	"observability": {
+		"enabled": true
+	}
+}

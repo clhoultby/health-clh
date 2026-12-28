@@ -1,0 +1,10 @@
+{
+  "name": "Top One",
+  "short_name": "Top One",
+  "description": "One evidence-based pick per category, and a daily tracker for them.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f1311",
+  "theme_color": "#0f1311",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

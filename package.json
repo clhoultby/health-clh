@@ -1,0 +1,35 @@
+{
+  "name": "health-clh",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "deploy": "vite build && wrangler deploy",
+    "preview": "vite build && wrangler dev",
+    "typecheck": "tsc -p tsconfig.app.json",
+    "test": "vitest run"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/clhoultby/health-clh.git"
+  },
+  "bugs": {
+    "url": "https://github.com/clhoultby/health-clh/issues"
+  },
+  "homepage": "https://github.com/clhoultby/health-clh#readme",
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
+  },
+  "private": true,
+  "type": "module"
+}
